@@ -1,0 +1,78 @@
+import {
+  ExplanationSchema,
+  ModelOutputSchema,
+  RefusalSchema,
+  type ExplainResult,
+  type Language,
+} from "@shared/schema";
+
+export type ParseResult =
+  | { ok: true; result: ExplainResult }
+  | { ok: false };
+
+/** Accepts either raw model text (possibly fenced JSON) or an already-parsed object. */
+export function parseModelText(raw: unknown): unknown {
+  if (typeof raw !== "string") return raw;
+  let text = raw.trim();
+  const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(text);
+  if (fence?.[1]) text = fence[1].trim();
+  return JSON.parse(text);
+}
+
+const clean = (values: string[]): string[] =>
+  values.map((v) => v.trim()).filter((v) => v.length > 0);
+
+/**
+ * Validates raw model output against the shared schema and normalizes it into
+ * an ExplainResult. The requested language is enforced server-side; any
+ * structural problem returns { ok: false } so the caller can serve a safe
+ * fallback instead of guessing.
+ */
+export function normalizeModelOutput(
+  raw: unknown,
+  requestedLanguage: Language,
+): ParseResult {
+  let parsedJson: unknown;
+  try {
+    parsedJson = parseModelText(raw);
+  } catch {
+    return { ok: false };
+  }
+
+  const parsed = ModelOutputSchema.safeParse(parsedJson);
+  if (!parsed.success) return { ok: false };
+  const out = parsed.data;
+
+  if (out.outcome === "refused") {
+    const refusal = RefusalSchema.safeParse({
+      outcome: "refused",
+      language: requestedLanguage,
+      category: out.refusalCategory,
+      message: out.refusalMessage.trim(),
+    });
+    return refusal.success
+      ? { ok: true, result: refusal.data }
+      : { ok: false };
+  }
+
+  const explanation = ExplanationSchema.safeParse({
+    outcome: "explained",
+    language: requestedLanguage,
+    whatThisIs: out.whatThisIs.trim(),
+    whatItSays: clean(out.whatItSays),
+    keyFacts: out.keyFacts.map((f) => ({
+      label: f.label.trim(),
+      value: f.value.trim(),
+    })),
+    whatYouMayNeedToDo: clean(out.whatYouMayNeedToDo),
+    whereToVerify: out.whereToVerify.map((c) => {
+      const contact = (c.contact ?? "").trim();
+      return contact ? { name: c.name.trim(), contact } : { name: c.name.trim() };
+    }),
+    notSureAbout: clean(out.notSureAbout),
+  });
+
+  return explanation.success
+    ? { ok: true, result: explanation.data }
+    : { ok: false };
+}

@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# local env
+.env
+
+# private test documents (real documents with personal data)
+samples/private/
+
+# personal study notes
+docs/learning.md
