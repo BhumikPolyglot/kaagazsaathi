@@ -1,13 +1,17 @@
 import {
   ExplanationSchema,
+  FollowUpAnswerSchema,
+  FollowUpResultSchema,
+  ModelFollowUpOutputSchema,
   ModelOutputSchema,
   RefusalSchema,
   type ExplainResult,
+  type FollowUpResult,
   type Language,
 } from "@shared/schema";
 
-export type ParseResult =
-  | { ok: true; result: ExplainResult }
+export type ParseResult<T = ExplainResult> =
+  | { ok: true; result: T }
   | { ok: false };
 
 /** Accepts either raw model text (possibly fenced JSON) or an already-parsed object. */
@@ -75,4 +79,46 @@ export function normalizeModelOutput(
   return explanation.success
     ? { ok: true, result: explanation.data }
     : { ok: false };
+}
+
+/**
+ * Validates raw follow-up model output and normalizes it into a
+ * FollowUpResult (answered | refused). Any structural problem returns
+ * { ok: false } so the route can serve a safe fallback.
+ */
+export function normalizeFollowUpOutput(
+  raw: unknown,
+  requestedLanguage: Language,
+): ParseResult<FollowUpResult> {
+  let parsedJson: unknown;
+  try {
+    parsedJson = parseModelText(raw);
+  } catch {
+    return { ok: false };
+  }
+
+  const parsed = ModelFollowUpOutputSchema.safeParse(parsedJson);
+  if (!parsed.success) return { ok: false };
+  const out = parsed.data;
+
+  if (out.outcome === "refused") {
+    const refusal = RefusalSchema.safeParse({
+      outcome: "refused",
+      language: requestedLanguage,
+      category: out.refusalCategory,
+      message: out.refusalMessage.trim(),
+    });
+    return refusal.success ? { ok: true, result: refusal.data } : { ok: false };
+  }
+
+  const answer = FollowUpAnswerSchema.safeParse({
+    outcome: "answered",
+    language: requestedLanguage,
+    answer: out.answer.trim(),
+    notSureAbout: clean(out.notSureAbout),
+  });
+  if (!answer.success) return { ok: false };
+
+  const result = FollowUpResultSchema.safeParse(answer.data);
+  return result.success ? { ok: true, result: result.data } : { ok: false };
 }

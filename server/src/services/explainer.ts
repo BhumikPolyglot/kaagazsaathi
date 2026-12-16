@@ -1,7 +1,11 @@
-import type { ExplainResult } from "@shared/schema";
+import type { ExplainResult, FollowUpResult } from "@shared/schema";
 import { logError } from "../logger";
-import { normalizeModelOutput } from "./parse";
-import type { ExplainInput, VisionProvider } from "./provider";
+import { normalizeFollowUpOutput, normalizeModelOutput } from "./parse";
+import type {
+  ExplainInput,
+  FollowUpInput,
+  VisionProvider,
+} from "./provider";
 
 export class ModelOutputError extends Error {
   constructor() {
@@ -36,8 +40,8 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
 
 /**
  * AI engine pipeline: provider call (with timeout) -> parse/validate ->
- * normalized ExplainResult. Throws typed errors so the route can map them to
- * safe API responses. Holds no state between calls.
+ * normalized result. Throws typed errors so the route can map them to safe API
+ * responses. Holds no state between calls.
  */
 export class Explainer {
   private readonly timeoutMs: number;
@@ -49,10 +53,9 @@ export class Explainer {
     this.timeoutMs = options.timeoutMs ?? 15_000;
   }
 
-  async explain(input: ExplainInput): Promise<ExplainResult> {
-    let raw: unknown;
+  private async callProvider(run: () => Promise<unknown>): Promise<unknown> {
     try {
-      raw = await withTimeout(this.provider.explain(input), this.timeoutMs);
+      return await withTimeout(run(), this.timeoutMs);
     } catch (err) {
       if (err instanceof ModelUnavailableError) {
         logError("model_call_failed", { code: "timeout" });
@@ -68,8 +71,20 @@ export class Explainer {
       logError("model_call_failed", { code: `${name}_${status}` });
       throw new ModelUnavailableError();
     }
+  }
 
+  async explain(input: ExplainInput): Promise<ExplainResult> {
+    const raw = await this.callProvider(() => this.provider.explain(input));
     const parsed = normalizeModelOutput(raw, input.language);
+    if (!parsed.ok) {
+      throw new ModelOutputError();
+    }
+    return parsed.result;
+  }
+
+  async followUp(input: FollowUpInput): Promise<FollowUpResult> {
+    const raw = await this.callProvider(() => this.provider.followUp(input));
+    const parsed = normalizeFollowUpOutput(raw, input.language);
     if (!parsed.ok) {
       throw new ModelOutputError();
     }

@@ -1,6 +1,15 @@
 import { GoogleGenAI } from "@google/genai";
-import { buildSystemPrompt, buildUserPrompt } from "./prompt";
-import type { ExplainInput, VisionProvider } from "./provider";
+import {
+  buildFollowUpSystemPrompt,
+  buildFollowUpUserPrompt,
+  buildSystemPrompt,
+  buildUserPrompt,
+} from "./prompt";
+import type {
+  ExplainInput,
+  FollowUpInput,
+  VisionProvider,
+} from "./provider";
 
 /** JSON schema for the raw model output (see ModelOutputSchema in shared). */
 const RESPONSE_JSON_SCHEMA = {
@@ -55,6 +64,29 @@ const RESPONSE_JSON_SCHEMA = {
   },
 };
 
+/** JSON schema for follow-up answers (see ModelFollowUpOutputSchema). */
+const FOLLOW_UP_RESPONSE_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "outcome",
+    "answer",
+    "notSureAbout",
+    "refusalCategory",
+    "refusalMessage",
+  ],
+  properties: {
+    outcome: { type: "string", enum: ["answered", "refused"] },
+    answer: { type: "string" },
+    notSureAbout: { type: "array", items: { type: "string" } },
+    refusalCategory: {
+      type: "string",
+      enum: ["", "medical", "legal", "unsupported"],
+    },
+    refusalMessage: { type: "string" },
+  },
+};
+
 export interface GeminiProviderOptions {
   apiKey: string;
   model: string;
@@ -76,29 +108,36 @@ export class GeminiProvider implements VisionProvider {
     this.model = options.model;
   }
 
-  async explain(input: ExplainInput): Promise<unknown> {
+  private async generateWithImage(params: {
+    mimeType: string;
+    imageBase64: string;
+    userPrompt: string;
+    systemPrompt: string;
+    jsonSchema: object;
+    maxOutputTokens: number;
+  }): Promise<string> {
     const response = await this.ai.models.generateContent({
       model: this.model,
       contents: [
         {
           role: "user",
           parts: [
-            { text: buildUserPrompt() },
+            { text: params.userPrompt },
             {
               inlineData: {
-                mimeType: input.mimeType,
-                data: input.imageBase64,
+                mimeType: params.mimeType,
+                data: params.imageBase64,
               },
             },
           ],
         },
       ],
       config: {
-        systemInstruction: buildSystemPrompt(input.language),
+        systemInstruction: params.systemPrompt,
         temperature: 0.2,
-        maxOutputTokens: 2048,
+        maxOutputTokens: params.maxOutputTokens,
         responseMimeType: "application/json",
-        responseJsonSchema: RESPONSE_JSON_SCHEMA,
+        responseJsonSchema: params.jsonSchema,
       },
     });
 
@@ -107,5 +146,32 @@ export class GeminiProvider implements VisionProvider {
       throw new Error("Empty model response");
     }
     return text;
+  }
+
+  async explain(input: ExplainInput): Promise<unknown> {
+    return this.generateWithImage({
+      mimeType: input.mimeType,
+      imageBase64: input.imageBase64,
+      userPrompt: buildUserPrompt(),
+      systemPrompt: buildSystemPrompt(input.language),
+      jsonSchema: RESPONSE_JSON_SCHEMA,
+      maxOutputTokens: 2048,
+    });
+  }
+
+  async followUp(input: FollowUpInput): Promise<unknown> {
+    return this.generateWithImage({
+      mimeType: input.mimeType,
+      imageBase64: input.imageBase64,
+      userPrompt: buildFollowUpUserPrompt({
+        language: input.language,
+        question: input.question,
+        context: input.context,
+        history: input.history,
+      }),
+      systemPrompt: buildFollowUpSystemPrompt(input.language),
+      jsonSchema: FOLLOW_UP_RESPONSE_JSON_SCHEMA,
+      maxOutputTokens: 1024,
+    });
   }
 }

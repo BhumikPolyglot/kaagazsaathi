@@ -445,3 +445,99 @@ h1 span {
 .refusal-message {
   margin: 0;
 }
+
+/* --- Follow-up questions --- */
+.follow-up {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 24px;
+}
+
+.follow-up > h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.follow-up-thread {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.follow-up-turn {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--paper);
+}
+
+.follow-up-question {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.follow-up-question::before {
+  content: "Q ";
+  color: var(--green);
+}
+
+.follow-up-answer {
+  margin: 0;
+}
+
+.follow-up-uncertain h4 {
+  margin: 10px 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.follow-up-refusal {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.follow-up-refusal p {
+  margin: 0;
+}
+
+.follow-up-loading {
+  margin: 8px 0;
+  color: var(--muted);
+}
+
+.follow-up-error {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #8a1c1c;
+}
+
+.follow-up-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.follow-up-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+.follow-up-form textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.follow-up-form .btn-primary {
+  justify-self: start;
+}

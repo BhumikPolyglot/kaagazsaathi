@@ -1,9 +1,20 @@
-import type { Language } from "@shared/schema";
+import type { Explanation, FollowUpTurn, Language } from "@shared/schema";
 
 export interface ExplainInput {
   imageBase64: string;
   mimeType: string;
   language: Language;
+}
+
+export interface FollowUpInput {
+  imageBase64: string;
+  mimeType: string;
+  language: Language;
+  question: string;
+  /** The earlier explanation of the same document (client-held, stateless). */
+  context: Explanation;
+  /** Earlier follow-up turns in the same session, oldest first. */
+  history: FollowUpTurn[];
 }
 
 /**
@@ -13,6 +24,7 @@ export interface ExplainInput {
  */
 export interface VisionProvider {
   explain(input: ExplainInput): Promise<unknown>;
+  followUp(input: FollowUpInput): Promise<unknown>;
 }
 
 /** Deterministic provider for local UI work and tests. No network, no key. */
@@ -46,6 +58,26 @@ export class MockProvider implements VisionProvider {
       keyFacts: [{ label: "नमूना राशि", value: "₹ 0.00" }],
       whatYouMayNeedToDo: ["आपको दस्तावेज़ स्वयं जाँचना पड़ सकता है।"],
       whereToVerify: [],
+      notSureAbout: ["यह नमूना डेटा है, आपके दस्तावेज़ की असली व्याख्या नहीं।"],
+      refusalCategory: "",
+      refusalMessage: "",
+    };
+  }
+
+  async followUp(input: FollowUpInput): Promise<unknown> {
+    if (input.language === "en") {
+      return {
+        outcome: "answered",
+        answer:
+          "This is a mock answer. Real follow-up answers come from the vision model.",
+        notSureAbout: ["This is mock data, not a reading of your document."],
+        refusalCategory: "",
+        refusalMessage: "",
+      };
+    }
+    return {
+      outcome: "answered",
+      answer: "यह एक नमूना उत्तर है। असली उत्तर मॉडल से आएगा।",
       notSureAbout: ["यह नमूना डेटा है, आपके दस्तावेज़ की असली व्याख्या नहीं।"],
       refusalCategory: "",
       refusalMessage: "",

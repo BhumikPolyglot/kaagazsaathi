@@ -1,4 +1,10 @@
-import type { ApiResponse, Language } from "@shared/schema";
+import type {
+  ApiResponse,
+  Explanation,
+  FollowUpApiResponse,
+  FollowUpTurn,
+  Language,
+} from "@shared/schema";
 
 const REQUEST_TIMEOUT_MS = 25_000;
 
@@ -6,23 +12,19 @@ export type ExplainCallResult =
   | ApiResponse
   | { status: "error"; code: "NETWORK"; message: string };
 
-/**
- * Sends the prepared image to the server endpoint. Stateless: the image lives
- * only in this request and is not saved anywhere on the client.
- */
-export async function explainDocument(params: {
-  image: Blob;
-  language: Language;
-}): Promise<ExplainCallResult> {
-  const form = new FormData();
-  form.append("image", params.image, "document.jpg");
-  form.append("language", params.language);
+export type FollowUpCallResult =
+  | FollowUpApiResponse
+  | { status: "error"; code: "NETWORK"; message: string };
 
+async function postForm<T extends { status: string }>(
+  url: string,
+  form: FormData,
+): Promise<T | { status: "error"; code: "NETWORK" | "SERVER_ERROR"; message: string }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const res = await fetch("/api/explain", {
+    const res = await fetch(url, {
       method: "POST",
       body: form,
       signal: controller.signal,
@@ -43,10 +45,10 @@ export async function explainDocument(params: {
       body &&
       typeof body === "object" &&
       "status" in body &&
-      ((body as ApiResponse).status === "ok" ||
-        (body as ApiResponse).status === "error")
+      ((body as { status?: unknown }).status === "ok" ||
+        (body as { status?: unknown }).status === "error")
     ) {
-      return body as ApiResponse;
+      return body as T;
     }
     return {
       status: "error",
@@ -62,4 +64,39 @@ export async function explainDocument(params: {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Sends the prepared image to the server endpoint. Stateless: the image lives
+ * only in this request and is not saved anywhere on the client.
+ */
+export async function explainDocument(params: {
+  image: Blob;
+  language: Language;
+}): Promise<ExplainCallResult> {
+  const form = new FormData();
+  form.append("image", params.image, "document.jpg");
+  form.append("language", params.language);
+  return postForm<ApiResponse>("/api/explain", form);
+}
+
+/**
+ * Asks a follow-up question about the same document. Stateless: the image,
+ * current explanation and bounded Q&A history are sent on each request from
+ * client memory and not stored anywhere.
+ */
+export async function askFollowUp(params: {
+  image: Blob;
+  language: Language;
+  question: string;
+  context: Explanation;
+  history: FollowUpTurn[];
+}): Promise<FollowUpCallResult> {
+  const form = new FormData();
+  form.append("image", params.image, "document.jpg");
+  form.append("language", params.language);
+  form.append("question", params.question);
+  form.append("context", JSON.stringify(params.context));
+  form.append("history", JSON.stringify(params.history));
+  return postForm<FollowUpApiResponse>("/api/follow-up", form);
 }

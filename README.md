@@ -53,3 +53,15 @@ or `{ "status": "error", "code": "INVALID_INPUT", "message": "..." }`.
 
 Errors: `INVALID_INPUT` (400), `TOO_LARGE` (413), `RATE_LIMITED` (429),
 `BAD_MODEL_OUTPUT` (502), `MODEL_UNAVAILABLE` (503), `SERVER_ERROR` (500).
+
+`POST /api/follow-up` — `multipart/form-data` with `image`, `language`,
+`question` (2–500 chars), `context` (JSON of the earlier `Explanation`) and
+optional `history` (JSON array of up to 6 `{question, answer}` turns).
+
+Response:
+```json
+{ "status": "ok", "result": { "outcome": "answered", "language": "hi", "answer": "...", "notSureAbout": [] } }
+```
+or a `refused` result with `category` (`medical` | `legal` | `unsupported`) and
+`message`. Stateless: the image, context and history are sent from client
+memory on each request and never stored.

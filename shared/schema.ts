@@ -54,6 +54,36 @@ export const ExplainResultSchema = z.discriminatedUnion("outcome", [
 ]);
 export type ExplainResult = z.infer<typeof ExplainResultSchema>;
 
+export const MAX_FOLLOW_UP_HISTORY = 6;
+
+export const FollowUpQuestionSchema = z.string().trim().min(2).max(500);
+
+export const FollowUpTurnSchema = z.object({
+  question: FollowUpQuestionSchema,
+  answer: z.string().trim().min(1).max(1200),
+});
+export type FollowUpTurn = z.infer<typeof FollowUpTurnSchema>;
+
+export const FollowUpHistorySchema = z
+  .array(FollowUpTurnSchema)
+  .max(MAX_FOLLOW_UP_HISTORY);
+
+export const FollowUpAnswerSchema = z.object({
+  outcome: z.literal("answered"),
+  language: LanguageSchema,
+  /** Short plain-language answer grounded in the document. */
+  answer: shortText(1200),
+  /** Parts of the document or answer that are uncertain or not visible. */
+  notSureAbout: z.array(shortText(260)).max(6),
+});
+export type FollowUpAnswer = z.infer<typeof FollowUpAnswerSchema>;
+
+export const FollowUpResultSchema = z.discriminatedUnion("outcome", [
+  FollowUpAnswerSchema,
+  RefusalSchema,
+]);
+export type FollowUpResult = z.infer<typeof FollowUpResultSchema>;
+
 export const ApiErrorCodeSchema = z.enum([
   "INVALID_INPUT",
   "TOO_LARGE",
@@ -67,6 +97,10 @@ export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
 /** Wire contract between client and server. */
 export type ApiResponse =
   | { status: "ok"; result: ExplainResult }
+  | { status: "error"; code: ApiErrorCode; message: string };
+
+export type FollowUpApiResponse =
+  | { status: "ok"; result: FollowUpResult }
   | { status: "error"; code: ApiErrorCode; message: string };
 
 /**
@@ -90,3 +124,17 @@ export const ModelOutputSchema = z.object({
   refusalMessage: z.string().default(""),
 });
 export type ModelOutput = z.infer<typeof ModelOutputSchema>;
+
+/**
+ * Raw shape requested from the model for follow-up questions. Same flat
+ * structure as ModelOutputSchema so it fits Gemini's structured output subset;
+ * the server normalizes it into the discriminated FollowUpResult.
+ */
+export const ModelFollowUpOutputSchema = z.object({
+  outcome: z.enum(["answered", "refused"]),
+  answer: z.string().default(""),
+  notSureAbout: z.array(z.string()).default([]),
+  refusalCategory: z.enum(["medical", "legal", "unsupported", ""]).default(""),
+  refusalMessage: z.string().default(""),
+});
+export type ModelFollowUpOutput = z.infer<typeof ModelFollowUpOutputSchema>;

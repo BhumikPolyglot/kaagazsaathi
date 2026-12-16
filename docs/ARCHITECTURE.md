@@ -161,6 +161,25 @@ type ApiResponse =
 
 The fixed disclaimer — **"This is an explanation, not advice. Confirm at the office or helpline before acting."** — is a client constant (with Hindi equivalent), not a model output field. It is always rendered under every explained result and cannot be altered or omitted by the model.
 
+### Follow-up contract
+
+```ts
+interface FollowUpTurn { question: string; answer: string } // history capped at 6 turns
+
+interface FollowUpAnswer {
+  outcome: "answered";
+  language: Language;
+  answer: string;            // 1–4 short plain sentences grounded in the document
+  notSureAbout: string[];    // unclear or missing details
+}
+
+type FollowUpResult = FollowUpAnswer | Refusal; // same refusal categories
+```
+
+Follow-up requests are stateless: the client re-sends the in-memory image, the
+current `Explanation` context, and bounded Q&A history. The server validates
+all of them and re-checks the model output with Zod.
+
 ## 5. API
 
 ### `POST /api/explain`
@@ -177,6 +196,17 @@ The fixed disclaimer — **"This is an explanation, not advice. Confirm at the o
 - Request timeout on the Gemini call (~15 s server-side); client timeout ~25 s.
 - No request body, image, or result is logged. Logger records `{ method, path, status, ms }` only.
 - Same-origin in production (Express serves `client/dist`), so no permissive CORS; Vite dev server proxies `/api` to Express.
+
+### `POST /api/follow-up`
+
+- `Content-Type: multipart/form-data`
+- Fields: `image`, `language`, `question`, `context` (JSON `Explanation`),
+  optional `history` (JSON array of `{question, answer}`, last 6 kept)
+- Same response/error mapping as `/api/explain`, with `FollowUpResult` in
+  `result` (`answered` or `refused`).
+- Prompt (`buildFollowUpSystemPrompt` / `buildFollowUpUserPrompt`): answers
+  only from the image, current explanation and prior turns; refuses advice,
+  legal/medical questions and unrelated questions; never invents facts.
 
 ## 6. Model call and safety pipeline
 

@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import type { ApiErrorCode, ExplainResult, Language } from "@shared/schema";
+import {
+  MAX_FOLLOW_UP_HISTORY,
+  type ApiErrorCode,
+  type ExplainResult,
+  type Language,
+} from "@shared/schema";
 import { DocumentCapture } from "./components/DocumentCapture";
 import { ErrorFallback } from "./components/ErrorFallback";
+import { FollowUpPanel, type FollowUpTurnView } from "./components/FollowUpPanel";
 import { LoadingState } from "./components/LoadingState";
 import { RefusalCard } from "./components/RefusalCard";
 import { ResultCard } from "./components/ResultCard";
-import { explainDocument } from "./lib/api";
+import { askFollowUp, explainDocument } from "./lib/api";
 import { FLOW_COPY, LANDING_COPY } from "./lib/copy";
 import { ImagePrepError, prepareImageForUpload } from "./lib/image";
 
@@ -22,6 +28,11 @@ export function App() {
   const [language, setLanguage] = useState<Language>("hi");
   const [stage, setStage] = useState<Stage>({ kind: "idle" });
   const requestId = useRef(0);
+  const followUpRequestId = useRef(0);
+  const [followUps, setFollowUps] = useState<FollowUpTurnView[]>([]);
+  const [followUpInput, setFollowUpInput] = useState("");
+  const [followUpLoading, setFollowUpLoading] = useState(false);
+  const [followUpError, setFollowUpError] = useState<FlowErrorCode | null>(null);
 
   const landing = LANDING_COPY[language];
   const copy = FLOW_COPY[language];
@@ -31,8 +42,17 @@ export function App() {
     document.title = landing.title;
   }, [language, landing.title]);
 
+  function clearFollowUps() {
+    followUpRequestId.current += 1;
+    setFollowUps([]);
+    setFollowUpInput("");
+    setFollowUpLoading(false);
+    setFollowUpError(null);
+  }
+
   async function runExplain(image: Blob, lang: Language, switching: boolean) {
     const id = ++requestId.current;
+    clearFollowUps();
     setStage({ kind: "loading", image, switching });
     const response = await explainDocument({ image, language: lang });
     if (id !== requestId.current) return;
@@ -45,6 +65,7 @@ export function App() {
 
   async function handleFile(file: File) {
     const id = ++requestId.current;
+    clearFollowUps();
     setStage({ kind: "preparing" });
     try {
       const image = await prepareImageForUpload(file);
@@ -55,6 +76,45 @@ export function App() {
       const code: FlowErrorCode =
         err instanceof ImagePrepError ? err.code : "IMAGE_READ_FAILED";
       setStage({ kind: "error", code, image: null });
+    }
+  }
+
+  async function handleAskFollowUp() {
+    if (stage.kind !== "result" || stage.result.outcome !== "explained") return;
+    const question = followUpInput.trim();
+    if (question.length < 2 || followUpLoading) return;
+
+    const id = ++followUpRequestId.current;
+    const context = stage.result;
+    const history = followUps
+      .map((turn) => ({
+        question: turn.question,
+        answer:
+          turn.result.outcome === "answered"
+            ? turn.result.answer
+            : turn.result.message,
+      }))
+      .slice(-MAX_FOLLOW_UP_HISTORY);
+
+    setFollowUpLoading(true);
+    setFollowUpError(null);
+    const response = await askFollowUp({
+      image: stage.image,
+      language,
+      question,
+      context,
+      history,
+    });
+    if (id !== followUpRequestId.current) return;
+    setFollowUpLoading(false);
+    if (response.status === "ok") {
+      setFollowUps((turns) => [
+        ...turns,
+        { question, result: response.result },
+      ]);
+      setFollowUpInput("");
+    } else {
+      setFollowUpError(response.code);
     }
   }
 
@@ -73,6 +133,7 @@ export function App() {
 
   function reset() {
     requestId.current += 1;
+    clearFollowUps();
     setStage({ kind: "idle" });
   }
 
@@ -144,7 +205,20 @@ export function App() {
               </button>
             </div>
             {stage.result.outcome === "explained" ? (
-              <ResultCard result={stage.result} copy={copy} />
+              <>
+                <ResultCard result={stage.result} copy={copy} />
+                <FollowUpPanel
+                  copy={copy}
+                  turns={followUps}
+                  question={followUpInput}
+                  onQuestionChange={setFollowUpInput}
+                  onSubmit={() => void handleAskFollowUp()}
+                  loading={followUpLoading}
+                  errorMessage={
+                    followUpError ? copy.errors[followUpError] : null
+                  }
+                />
+              </>
             ) : (
               <RefusalCard result={stage.result} copy={copy} />
             )}

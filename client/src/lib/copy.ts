@@ -120,6 +120,15 @@ export interface FlowCopy {
   retry: string;
   readAloud: string;
   stopReading: string;
+  followUp: {
+    title: string;
+    hint: string;
+    placeholder: string;
+    ariaLabel: string;
+    submit: string;
+    loading: string;
+    notSureLabel: string;
+  };
   disclaimer: string;
 }
 
@@ -173,6 +182,15 @@ export const FLOW_COPY: Record<Language, FlowCopy> = {
     retry: "फिर कोशिश कीजिए",
     readAloud: "सुनिए",
     stopReading: "रोकिए",
+    followUp: {
+      title: "इस दस्तावेज़ के बारे में और पूछिए",
+      hint: "अपना सवाल लिखिए — जवाब केवल दस्तावेज़ में लिखी बातों से दिया जाएगा।",
+      placeholder: "जैसे: भुगतान की आख़िरी तारीख़ क्या है?",
+      ariaLabel: "इस दस्तावेज़ के बारे में सवाल लिखिए",
+      submit: "पूछिए",
+      loading: "जवाब तैयार हो रहा है…",
+      notSureLabel: "क्या पक्का नहीं है",
+    },
     disclaimer: DISCLAIMER.hi,
   },
   en: {
@@ -219,6 +237,15 @@ export const FLOW_COPY: Record<Language, FlowCopy> = {
     retry: "Try again",
     readAloud: "Read aloud",
     stopReading: "Stop",
+    followUp: {
+      title: "Ask more about this document",
+      hint: "Type your question — answers use only what is written on the document.",
+      placeholder: "e.g. What is the last date to pay?",
+      ariaLabel: "Ask a question about this document",
+      submit: "Ask",
+      loading: "Finding your answer…",
+      notSureLabel: "What I am not sure about",
+    },
     disclaimer: DISCLAIMER.en,
   },
 };

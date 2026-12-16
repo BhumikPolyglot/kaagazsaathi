@@ -11,7 +11,7 @@ export type AllowedImageMime = (typeof ALLOWED_IMAGE_MIMES)[number];
 export function createUploadMiddleware(maxImageBytes: number): RequestHandler {
   const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: maxImageBytes, files: 1, fields: 4 },
+    limits: { fileSize: maxImageBytes, files: 1, fields: 8 },
     fileFilter: (_req, file, cb) => {
       if ((ALLOWED_IMAGE_MIMES as readonly string[]).includes(file.mimetype)) {
         cb(null, true);

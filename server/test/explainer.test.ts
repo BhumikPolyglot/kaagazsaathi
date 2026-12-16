@@ -4,8 +4,11 @@ import {
   ModelOutputError,
   ModelUnavailableError,
 } from "../src/services/explainer";
-import type { ExplainInput, VisionProvider } from "../src/services/provider";
-import { normalizeModelOutput } from "../src/services/parse";
+import type { ExplainInput, FollowUpInput, VisionProvider } from "../src/services/provider";
+import {
+  normalizeFollowUpOutput,
+  normalizeModelOutput,
+} from "../src/services/parse";
 
 const input: ExplainInput = {
   imageBase64: "AAAA",
@@ -37,12 +40,49 @@ const validRefusal = {
   refusalMessage: "मेडिकल दस्तावेज़ के लिए डॉक्टर से पूछें।",
 };
 
+const validFollowUpAnswer = {
+  outcome: "answered",
+  answer: "The due date shown is 20 December 2026.",
+  notSureAbout: [],
+  refusalCategory: "",
+  refusalMessage: "",
+};
+
+const validFollowUpRefusal = {
+  outcome: "refused",
+  answer: "",
+  notSureAbout: [],
+  refusalCategory: "medical",
+  refusalMessage: "मेडिकल सवाल के लिए डॉक्टर से पूछें।",
+};
+
+const followUpInput: FollowUpInput = {
+  imageBase64: "AAAA",
+  mimeType: "image/jpeg",
+  language: "hi",
+  question: "देय तिथि क्या है?",
+  context: {
+    outcome: "explained",
+    language: "hi",
+    whatThisIs: "एक बिजली बिल",
+    whatItSays: ["बिल में 500 रुपये देय हैं।", "देय तिथि 20 दिसंबर है।"],
+    keyFacts: [{ label: "राशि", value: "₹500" }],
+    whatYouMayNeedToDo: ["आपको बिल का भुगतान करना पड़ सकता है।"],
+    whereToVerify: [{ name: "बिजली विभाग कार्यालय", contact: "1912" }],
+    notSureAbout: [],
+  },
+  history: [],
+};
+
 class StaticProvider implements VisionProvider {
   constructor(private readonly response: unknown | (() => Promise<unknown>)) {}
   async explain(): Promise<unknown> {
     return typeof this.response === "function"
       ? (this.response as () => Promise<unknown>)()
       : this.response;
+  }
+  async followUp(): Promise<unknown> {
+    return this.explain();
   }
 }
 
@@ -133,5 +173,71 @@ describe("Explainer", () => {
     await expect(explainer.explain(input)).rejects.toBeInstanceOf(
       ModelUnavailableError,
     );
+  });
+
+  it("returns a validated follow-up answer", async () => {
+    const explainer = new Explainer(new StaticProvider(validFollowUpAnswer));
+    const result = await explainer.followUp(followUpInput);
+    expect(result.outcome).toBe("answered");
+    if (result.outcome !== "answered") return;
+    expect(result.language).toBe("hi");
+  });
+
+  it("throws ModelOutputError on malformed follow-up output", async () => {
+    const explainer = new Explainer(
+      new StaticProvider({ outcome: "answered", answer: "  " }),
+    );
+    await expect(explainer.followUp(followUpInput)).rejects.toBeInstanceOf(
+      ModelOutputError,
+    );
+  });
+
+  it("throws ModelUnavailableError when follow-up provider rejects", async () => {
+    const explainer = new Explainer(
+      new StaticProvider(async () => {
+        throw new Error("network down");
+      }),
+    );
+    await expect(explainer.followUp(followUpInput)).rejects.toBeInstanceOf(
+      ModelUnavailableError,
+    );
+  });
+});
+
+describe("normalizeFollowUpOutput", () => {
+  it("normalizes a valid answer and enforces requested language", () => {
+    const result = normalizeFollowUpOutput(validFollowUpAnswer, "en");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.result.outcome).toBe("answered");
+    expect(result.result.language).toBe("en");
+  });
+
+  it("accepts fenced JSON text from the model", () => {
+    const fenced = "```json\n" + JSON.stringify(validFollowUpAnswer) + "\n```";
+    expect(normalizeFollowUpOutput(fenced, "hi").ok).toBe(true);
+  });
+
+  it("normalizes a valid refusal", () => {
+    const result = normalizeFollowUpOutput(validFollowUpRefusal, "hi");
+    expect(result.ok).toBe(true);
+    if (!result.ok || result.result.outcome !== "refused") return;
+    expect(result.result.category).toBe("medical");
+  });
+
+  it("rejects malformed JSON and empty answers", () => {
+    expect(normalizeFollowUpOutput("not json", "hi").ok).toBe(false);
+    expect(
+      normalizeFollowUpOutput({ ...validFollowUpAnswer, answer: "   " }, "hi").ok,
+    ).toBe(false);
+  });
+
+  it("rejects a refusal without a valid category", () => {
+    expect(
+      normalizeFollowUpOutput(
+        { ...validFollowUpRefusal, refusalCategory: "" },
+        "hi",
+      ).ok,
+    ).toBe(false);
   });
 });
