@@ -203,7 +203,7 @@ describe("Explainer", () => {
     );
   });
 
-  it("falls back when primary provider fails (e.g. invalid credentials)", async () => {
+  it("falls back to Workers AI when primary Gemini provider fails (e.g. invalid API key)", async () => {
     const failingPrimary = new StaticProvider(async () => {
       const err = new Error("API key not valid") as Error & { status?: number };
       err.status = 400;

@@ -56,6 +56,7 @@ function makeApp(
     ...loadConfig({
       NODE_ENV: "test",
       EXPLAINER_PROVIDER: "mock",
+      GEMINI_API_KEY: "",
     }),
     ...overrides,
   };
