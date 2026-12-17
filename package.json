@@ -10,7 +10,10 @@
     "build": "vite build --config client/vite.config.ts",
     "start": "NODE_ENV=production tsx server/src/index.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cf:types": "wrangler types",
+    "cf:dev": "wrangler dev",
+    "cf:deploy:dry": "wrangler deploy --dry-run"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",
@@ -35,6 +38,7 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
   }
 }
