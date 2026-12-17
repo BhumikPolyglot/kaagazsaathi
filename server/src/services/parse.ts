@@ -17,10 +17,26 @@ export type ParseResult<T = ExplainResult> =
 /** Accepts either raw model text (possibly fenced JSON) or an already-parsed object. */
 export function parseModelText(raw: unknown): unknown {
   if (typeof raw !== "string") return raw;
-  let text = raw.trim();
-  const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(text);
-  if (fence?.[1]) text = fence[1].trim();
-  return JSON.parse(text);
+  const text = raw.trim();
+  const fullFence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(text);
+  if (fullFence?.[1]) {
+    return JSON.parse(fullFence[1].trim());
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    const embeddedFence = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(text);
+    if (embeddedFence?.[1]) {
+      return JSON.parse(embeddedFence[1].trim());
+    }
+    const firstBrace = text.indexOf("{");
+    const lastBrace = text.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(text.slice(firstBrace, lastBrace + 1));
+    }
+    throw new SyntaxError("No valid JSON object found in model output");
+  }
 }
 
 const clean = (values: string[]): string[] =>

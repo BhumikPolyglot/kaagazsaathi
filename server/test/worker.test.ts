@@ -59,7 +59,7 @@ function makeEnv(overrides: Partial<Cloudflare.Env> = {}): Cloudflare.Env {
         }),
     } as unknown as Fetcher,
     GEMINI_MODEL: "gemini-2.5-flash-lite" as Cloudflare.Env["GEMINI_MODEL"],
-    CLOUDFLARE_AI_MODEL: "@cf/meta/llama-3.2-11b-vision-instruct",
+    CLOUDFLARE_AI_MODEL: "@cf/meta/llama-4-scout-17b-16e-instruct",
     EXPLAINER_PROVIDER: "gemini",
     MAX_IMAGE_BYTES: "5242880",
     MODEL_TIMEOUT_MS: "15000",
@@ -244,7 +244,7 @@ describe("Cloudflare Worker fetch handler", () => {
     expect(res.status).toBe(200);
     expect(runSpy).toHaveBeenCalledTimes(1);
     expect(runSpy.mock.calls[0]?.[0]).toBe(
-      "@cf/meta/llama-3.2-11b-vision-instruct",
+      "@cf/meta/llama-4-scout-17b-16e-instruct",
     );
   });
 

@@ -24,7 +24,7 @@ const LanguageSchema = z.enum(["hi", "en"]);
 const DEFAULT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const DEFAULT_MODEL_TIMEOUT_MS = 15_000;
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
-const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const MAX_MULTIPART_OVERHEAD_BYTES = 512 * 1024;
 
 export interface WorkerRuntimeOptions {

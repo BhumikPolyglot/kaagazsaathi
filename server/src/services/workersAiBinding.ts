@@ -17,6 +17,12 @@ import {
 
 const SAFE_MODEL_ID_RE = /^@(?:cf|hf)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/;
 
+const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
+
+function supportsJsonSchemaMode(model: string): boolean {
+  return model.includes("llama-4-scout");
+}
+
 export class WorkersAiBindingError extends Error {
   readonly status: string;
 
@@ -51,7 +57,7 @@ export class WorkersAiBindingProvider implements VisionProvider {
 
   constructor(
     private readonly ai: WorkersAiRunner,
-    model = "@cf/meta/llama-3.2-11b-vision-instruct",
+    model = DEFAULT_WORKERS_AI_MODEL,
   ) {
     const trimmed = model.trim();
     if (!SAFE_MODEL_ID_RE.test(trimmed) || trimmed.includes("..")) {
@@ -72,7 +78,7 @@ export class WorkersAiBindingProvider implements VisionProvider {
       throw new WorkersAiBindingError("Unsupported image MIME type", "INVALID_MIME");
     }
 
-    const raw = await this.ai.run(this.model, {
+    const payload: Record<string, unknown> = {
       messages: [
         { role: "system", content: params.systemPrompt },
         {
@@ -90,11 +96,16 @@ export class WorkersAiBindingProvider implements VisionProvider {
       ],
       temperature: 0.2,
       max_tokens: params.maxTokens,
-      response_format: {
+    };
+
+    if (supportsJsonSchemaMode(this.model)) {
+      payload.response_format = {
         type: "json_schema",
         json_schema: params.jsonSchema,
-      },
-    });
+      };
+    }
+
+    const raw = await this.ai.run(this.model, payload);
 
     if (typeof raw === "string" && raw.trim().length > 0) {
       return raw;
