@@ -49,9 +49,9 @@ export function TryWorkspace({
           <button type="button" className="back-link" onClick={onBackHome}>
             <span aria-hidden="true">←</span> {tryCopy.back}
           </button>
-          <p className="section-kicker">{tryCopy.kicker}</p>
+          <p className="ts-eyebrow">{tryCopy.kicker}</p>
           <h1 id="try-heading">{tryCopy.title}</h1>
-          <p className="section-subtitle">{tryCopy.subtitle}</p>
+          <p className="ts-section-subtitle">{tryCopy.subtitle}</p>
         </div>
 
         <div className="try-panel">

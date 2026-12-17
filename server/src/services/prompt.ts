@@ -1,4 +1,5 @@
 import type { Explanation, FollowUpTurn, Language } from "@shared/schema";
+import { formatRagBlock, retrieveRagContext } from "./rag";
 
 const LANGUAGE_NAMES: Record<Language, string> = {
   hi: "Hindi (Devanagari script, simple everyday Hindi)",
@@ -29,6 +30,12 @@ const REFUSAL_RULES = `REFUSAL RULES — return outcome "refused" only when the 
 When refusing: set whatThisIs, whatItSays, keyFacts, whatYouMayNeedToDo, whereToVerify and notSureAbout to empty values, fill refusalCategory and refusalMessage, and do not add extra fields.`;
 
 export function buildSystemPrompt(language: Language): string {
+  const ragChunks = retrieveRagContext({
+    query: "notice scheme form bill uncertainty",
+    language,
+    limit: 4,
+  });
+
   return `You are KaagazSaathi, an assistant that explains official documents to a non-expert in ${LANGUAGE_NAMES[language]}.
 
 You will receive a photo of a government notice, scheme or application form, an electricity/water/phone bill, or a medical document such as a medicine strip, prescription, lab report, medical bill or discharge summary.
@@ -38,6 +45,8 @@ ${SHARED_GROUNDING_RULES}
 ${MEDICAL_DOCUMENT_RULES}
 
 ${REFUSAL_RULES}
+
+${formatRagBlock(ragChunks)}
 
 EXPLANATION FIELD RULES — return outcome "explained" with:
 - whatThisIs: one short line naming the document type (for example "an electricity bill").
@@ -75,6 +84,7 @@ You will receive:
 - the photo of the document (the only source of truth),
 - the earlier explanation of that document (context),
 - optional prior follow-up question/answer turns,
+- retrieved domain reference guidance,
 - the person's new follow-up question.
 
 Use the image first. Use the earlier explanation and prior turns only to understand what was already said; if they conflict with the image, trust the image. Answer only about this document.
@@ -107,12 +117,27 @@ export function buildFollowUpUserPrompt(input: FollowUpPromptInput): string {
     notSureAbout: input.context.notSureAbout,
   };
 
+  const ragQuery = [
+    input.context.whatThisIs,
+    ...input.context.whatItSays,
+    input.question,
+  ].join(" ");
+  const ragChunks = retrieveRagContext({
+    query: ragQuery,
+    language: input.language,
+    limit: 3,
+  });
+
   const historyBlock =
     input.history.length > 0
       ? JSON.stringify(input.history, null, 2)
       : "No prior follow-up questions.";
 
   return `Answer the follow-up question about the attached document image.
+
+<rag_context>
+${formatRagBlock(ragChunks)}
+</rag_context>
 
 <document_context>
 ${JSON.stringify(contextSummary, null, 2)}

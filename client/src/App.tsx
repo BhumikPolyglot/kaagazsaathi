@@ -196,7 +196,7 @@ export function App() {
         )}
       </main>
 
-      <SiteFooter copy={landing} onTry={goTry} />
+      <SiteFooter copy={landing} onTry={goTry} onNavigate={navigateHome} />
     </div>
   );
 }

@@ -50,6 +50,7 @@ function makeApp(
   provider: VisionProvider,
   overrides: Partial<ReturnType<typeof loadConfig>> = {},
   rateLimitEnabled = false,
+  fallbackProvider?: VisionProvider,
 ) {
   const config = {
     ...loadConfig({
@@ -59,7 +60,13 @@ function makeApp(
     }),
     ...overrides,
   };
-  return createApp({ config, provider, rateLimitEnabled, staticDir: null });
+  return createApp({
+    config,
+    provider,
+    fallbackProvider,
+    rateLimitEnabled,
+    staticDir: null,
+  });
 }
 
 const okProvider: VisionProvider = {
@@ -324,5 +331,31 @@ describe("POST /api/follow-up", () => {
     const res = await followUpRequest(makeApp(provider));
     expect(res.status).toBe(503);
     expect(res.body.code).toBe("MODEL_UNAVAILABLE");
+  });
+
+  it("routes /api/explain and /api/follow-up to fallbackProvider when primary fails", async () => {
+    const failingPrimary: VisionProvider = {
+      explain: async () => {
+        const err = new Error("API key invalid") as Error & { status?: number };
+        err.status = 401;
+        throw err;
+      },
+      followUp: async () => {
+        const err = new Error("API key invalid") as Error & { status?: number };
+        err.status = 401;
+        throw err;
+      },
+    };
+    const app = makeApp(failingPrimary, {}, false, okProvider);
+
+    const explainRes = await request(app)
+      .post("/api/explain")
+      .attach("image", JPEG, { filename: "doc.jpg", contentType: "image/jpeg" });
+    expect(explainRes.status).toBe(200);
+    expect(explainRes.body.result.outcome).toBe("explained");
+
+    const followRes = await followUpRequest(app);
+    expect(followRes.status).toBe(200);
+    expect(followRes.body.result.outcome).toBe("answered");
   });
 });

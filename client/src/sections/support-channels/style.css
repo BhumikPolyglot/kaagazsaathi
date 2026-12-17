@@ -1,0 +1,135 @@
+@scope (.support-channels-root) {
+  :scope {
+    display: block;
+    width: 100%;
+    isolation: isolate;
+  }
+
+  .support-section {
+    padding: 88px 0;
+    width: 100%;
+    background: var(--apple-white);
+  }
+
+  .support-layout {
+    width: 100%;
+    padding-inline: clamp(20px, 5vw, 80px);
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--apple-blue);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--apple-ink);
+  }
+
+  .support-intro p {
+    margin: 14px 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--apple-muted);
+    max-width: 52ch;
+  }
+
+  .support-frame {
+    background: var(--apple-surface);
+    border: 1px solid var(--apple-border);
+    border-radius: 26px;
+    padding: 20px;
+    box-shadow: var(--apple-shadow-md);
+  }
+
+  .support-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .support-card {
+    background: var(--apple-white);
+    border: 1px solid var(--apple-border-subtle);
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .support-card.is-cobalt {
+    background: var(--apple-blue);
+    border-color: transparent;
+    color: var(--apple-white);
+  }
+
+  .support-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .support-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--apple-surface);
+    color: var(--apple-blue);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .support-card.is-cobalt .support-badge {
+    background: var(--apple-glass-dark);
+    color: var(--apple-white);
+  }
+
+  .support-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--apple-muted);
+  }
+
+  .support-card.is-cobalt p {
+    color: var(--apple-white-soft);
+  }
+
+  .support-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.16rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 900px) {
+    .support-section {
+      padding: 64px 0;
+    }
+
+    .support-layout {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .support-frame {
+      padding: 14px;
+    }
+  }
+}

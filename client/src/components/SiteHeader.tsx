@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import type { LandingCopy } from "../lib/copy";
 import type { AppView } from "../lib/flow-types";
 
@@ -25,15 +26,49 @@ export function SiteHeader({
   onTry,
   onToggleLanguage,
 }: SiteHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        hamburgerRef.current?.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
+
+  function closeMenu() {
+    setMenuOpen(false);
+    hamburgerRef.current?.focus();
+  }
+
+  function handleNavClick(sectionId: string) {
+    setMenuOpen(false);
+    onNavigate(sectionId);
+  }
+
+  function handleTryClick() {
+    setMenuOpen(false);
+    onTry();
+  }
+
   return (
     <header className="site-header">
-      <div className="container header-inner">
+      <div className="ts-nav-shell">
         <a
-          className="brand"
+          className="brand ts-brand"
           href="#home"
           onClick={(event) => {
             event.preventDefault();
-            onNavigate("home");
+            handleNavClick("home");
           }}
         >
           <span className="brand-mark" aria-hidden="true">
@@ -54,7 +89,7 @@ export function SiteHeader({
               }
               onClick={(event) => {
                 event.preventDefault();
-                onNavigate(section.id);
+                handleNavClick(section.id);
               }}
             >
               {copy.nav[section.key]}
@@ -73,14 +108,75 @@ export function SiteHeader({
           </button>
           <button
             type="button"
-            className={
-              view === "try"
-                ? "btn-cap btn-cap-primary btn-nav is-active"
-                : "btn-cap btn-cap-primary btn-nav"
-            }
-            onClick={onTry}
+            className={view === "try" ? "nav-quick is-active" : "nav-quick"}
+            onClick={handleTryClick}
           >
             {copy.nav.try}
+          </button>
+          <button
+            ref={hamburgerRef}
+            type="button"
+            className="ts-hamburger"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation-drawer"
+            onClick={() => setMenuOpen(true)}
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-navigation-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        className={menuOpen ? "ts-mobile-drawer is-open" : "ts-mobile-drawer"}
+        aria-hidden={!menuOpen}
+      >
+        <div className="ts-drawer-top">
+          <span className="brand ts-brand">
+            <span className="brand-mark" aria-hidden="true">
+              क
+            </span>
+            <span className="brand-name">{copy.brand}</span>
+          </span>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="ts-drawer-close"
+            aria-label="Close menu"
+            onClick={closeMenu}
+          >
+            ×
+          </button>
+        </div>
+
+        <nav className="ts-drawer-links" aria-label="Mobile navigation">
+          {NAV_SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              tabIndex={menuOpen ? 0 : -1}
+              onClick={(event) => {
+                event.preventDefault();
+                handleNavClick(section.id);
+              }}
+            >
+              {copy.nav[section.key]}
+            </a>
+          ))}
+        </nav>
+
+        <div className="ts-drawer-actions">
+          <button
+            type="button"
+            className="pill pill-primary"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={handleTryClick}
+          >
+            {copy.nav.try} <span aria-hidden="true">→</span>
           </button>
         </div>
       </div>

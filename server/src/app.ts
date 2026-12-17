@@ -17,6 +17,7 @@ import type { VisionProvider } from "./services/provider";
 export interface CreateAppOptions {
   config: AppConfig;
   provider: VisionProvider;
+  fallbackProvider?: VisionProvider;
   /** Override for tests. */
   rateLimitEnabled?: boolean;
   /** Override for tests; defaults to client/dist when it exists. */
@@ -57,6 +58,7 @@ export function createApp(options: CreateAppOptions): express.Express {
     createExplainRouter({
       explainer: new Explainer(options.provider, {
         timeoutMs: config.modelTimeoutMs,
+        fallbackProvider: options.fallbackProvider,
       }),
       maxImageBytes: config.maxImageBytes,
     }),

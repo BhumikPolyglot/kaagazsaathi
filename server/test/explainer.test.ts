@@ -202,6 +202,44 @@ describe("Explainer", () => {
       ModelUnavailableError,
     );
   });
+
+  it("falls back to Workers AI when primary Gemini provider fails (e.g. invalid API key)", async () => {
+    const failingPrimary = new StaticProvider(async () => {
+      const err = new Error("API key not valid") as Error & { status?: number };
+      err.status = 400;
+      throw err;
+    });
+    const fallback = new StaticProvider(validExplanation);
+    const explainer = new Explainer(failingPrimary, {
+      fallbackProvider: fallback,
+    });
+
+    const result = await explainer.explain(input);
+    expect(result.outcome).toBe("explained");
+    expect(result.language).toBe("hi");
+  });
+
+  it("falls back on followUp when primary times out or returns malformed output", async () => {
+    const badPrimary = new StaticProvider("{not-json");
+    const fallback = new StaticProvider(validFollowUpAnswer);
+    const explainer = new Explainer(badPrimary, {
+      fallbackProvider: fallback,
+    });
+
+    const result = await explainer.followUp(followUpInput);
+    expect(result.outcome).toBe("answered");
+  });
+
+  it("throws ModelUnavailableError if both primary and fallback providers fail", async () => {
+    const failing = new StaticProvider(async () => {
+      throw new Error("down");
+    });
+    const explainer = new Explainer(failing, { fallbackProvider: failing });
+
+    await expect(explainer.explain(input)).rejects.toBeInstanceOf(
+      ModelUnavailableError,
+    );
+  });
 });
 
 describe("normalizeFollowUpOutput", () => {

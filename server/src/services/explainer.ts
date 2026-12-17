@@ -1,6 +1,10 @@
 import type { ExplainResult, FollowUpResult } from "@shared/schema";
-import { logError } from "../logger";
-import { normalizeFollowUpOutput, normalizeModelOutput } from "./parse";
+import { logError, logInfo } from "../logger";
+import {
+  normalizeFollowUpOutput,
+  normalizeModelOutput,
+  type ParseResult,
+} from "./parse";
 import type {
   ExplainInput,
   FollowUpInput,
@@ -23,6 +27,7 @@ export class ModelUnavailableError extends Error {
 
 export interface ExplainerOptions {
   timeoutMs?: number;
+  fallbackProvider?: VisionProvider;
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -40,17 +45,20 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
 
 /**
  * AI engine pipeline: provider call (with timeout) -> parse/validate ->
- * normalized result. Throws typed errors so the route can map them to safe API
- * responses. Holds no state between calls.
+ * normalized result, with optional fallbackProvider when the primary provider
+ * fails (e.g., invalid/expired API key, rate limit, timeout) or returns
+ * malformed output. Holds no state between calls.
  */
 export class Explainer {
   private readonly timeoutMs: number;
+  private readonly fallbackProvider?: VisionProvider;
 
   constructor(
     private readonly provider: VisionProvider,
     options: ExplainerOptions = {},
   ) {
     this.timeoutMs = options.timeoutMs ?? 15_000;
+    this.fallbackProvider = options.fallbackProvider;
   }
 
   private async callProvider(run: () => Promise<unknown>): Promise<unknown> {
@@ -67,27 +75,61 @@ export class Explainer {
           : "unknown";
       const name = err instanceof Error ? err.name : "unknown";
       // Content-free: only error class and HTTP status, never the prompt,
-      // image or model response.
+      // image, credentials or model response.
       logError("model_call_failed", { code: `${name}_${status}` });
       throw new ModelUnavailableError();
     }
   }
 
-  async explain(input: ExplainInput): Promise<ExplainResult> {
-    const raw = await this.callProvider(() => this.provider.explain(input));
-    const parsed = normalizeModelOutput(raw, input.language);
-    if (!parsed.ok) {
+  private async runWithFallback<T>(
+    runPrimary: () => Promise<unknown>,
+    runFallback: (() => Promise<unknown>) | undefined,
+    normalize: (raw: unknown) => ParseResult<T>,
+  ): Promise<T> {
+    let primaryErr: unknown = null;
+    try {
+      const raw = await this.callProvider(runPrimary);
+      const parsed = normalize(raw);
+      if (parsed.ok) return parsed.result;
+      primaryErr = new ModelOutputError();
+    } catch (err) {
+      primaryErr = err;
+    }
+
+    if (!runFallback) {
+      throw primaryErr;
+    }
+
+    logInfo("provider_fallback", {
+      reason:
+        primaryErr instanceof ModelOutputError
+          ? "bad_output"
+          : "primary_unavailable",
+    });
+
+    const fallbackRaw = await this.callProvider(runFallback);
+    const fallbackParsed = normalize(fallbackRaw);
+    if (!fallbackParsed.ok) {
       throw new ModelOutputError();
     }
-    return parsed.result;
+    return fallbackParsed.result;
+  }
+
+  async explain(input: ExplainInput): Promise<ExplainResult> {
+    const fallback = this.fallbackProvider;
+    return this.runWithFallback(
+      () => this.provider.explain(input),
+      fallback ? () => fallback.explain(input) : undefined,
+      (raw) => normalizeModelOutput(raw, input.language),
+    );
   }
 
   async followUp(input: FollowUpInput): Promise<FollowUpResult> {
-    const raw = await this.callProvider(() => this.provider.followUp(input));
-    const parsed = normalizeFollowUpOutput(raw, input.language);
-    if (!parsed.ok) {
-      throw new ModelOutputError();
-    }
-    return parsed.result;
+    const fallback = this.fallbackProvider;
+    return this.runWithFallback(
+      () => this.provider.followUp(input),
+      fallback ? () => fallback.followUp(input) : undefined,
+      (raw) => normalizeFollowUpOutput(raw, input.language),
+    );
   }
 }
