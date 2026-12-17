@@ -38,6 +38,63 @@ type WorkerEnv = Cloudflare.Env & {
   GEMINI_API_KEY?: string;
 };
 
+const PAGES_PREVIEW_ORIGIN_RE =
+  /^https:\/\/[a-z0-9-]+\.kaagazsaathi\.pages\.dev$/;
+const LOCAL_DEV_ORIGIN_RE =
+  /^http:\/\/(?:localhost|127\.0\.0\.1):(?:5173|4173|8787|8788)$/;
+
+function resolveAllowedOrigin(
+  request: Request,
+  env: WorkerEnv,
+): string | null {
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+
+  const configured = (env.CORS_ORIGIN ?? "https://kaagazsaathi.pages.dev")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  if (configured.includes(origin)) return origin;
+  if (PAGES_PREVIEW_ORIGIN_RE.test(origin)) return origin;
+  if (LOCAL_DEV_ORIGIN_RE.test(origin)) return origin;
+  return null;
+}
+
+function withCors(
+  request: Request,
+  env: WorkerEnv,
+  response: Response,
+): Response {
+  const allowedOrigin = resolveAllowedOrigin(request, env);
+  if (!allowedOrigin) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", allowedOrigin);
+  headers.append("Vary", "Origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function preflightResponse(request: Request, env: WorkerEnv): Response {
+  const allowedOrigin = resolveAllowedOrigin(request, env);
+  const headers = new Headers({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+  });
+  if (allowedOrigin) {
+    headers.set("Access-Control-Allow-Origin", allowedOrigin);
+    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "Content-Type");
+    headers.set("Access-Control-Max-Age", "86400");
+    headers.append("Vary", "Origin");
+  }
+  return new Response(null, { status: 204, headers });
+}
+
 function apiJson(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -512,24 +569,40 @@ export function createWorkerHandler(
 ): WorkerHandler {
   return {
     async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
+      const workerEnv = env as WorkerEnv;
       try {
         const url = new URL(request.url);
-        const workerEnv = env as WorkerEnv;
+
+        if (url.pathname.startsWith("/api/") && request.method === "OPTIONS") {
+          return preflightResponse(request, workerEnv);
+        }
 
         if (url.pathname === "/api/health" && request.method === "GET") {
-          return apiJson({ status: "ok" });
+          return withCors(request, workerEnv, apiJson({ status: "ok" }));
         }
 
         if (url.pathname === "/api/explain" && request.method === "POST") {
-          return await handleExplain(request, workerEnv, options);
+          return withCors(
+            request,
+            workerEnv,
+            await handleExplain(request, workerEnv, options),
+          );
         }
 
         if (url.pathname === "/api/follow-up" && request.method === "POST") {
-          return await handleFollowUp(request, workerEnv, options);
+          return withCors(
+            request,
+            workerEnv,
+            await handleFollowUp(request, workerEnv, options),
+          );
         }
 
         if (url.pathname.startsWith("/api/")) {
-          return errorJson(404, "NOT_FOUND", "API endpoint not found.");
+          return withCors(
+            request,
+            workerEnv,
+            errorJson(404, "NOT_FOUND", "API endpoint not found."),
+          );
         }
 
         if (env.ASSETS) {
@@ -539,7 +612,11 @@ export function createWorkerHandler(
         return errorJson(404, "NOT_FOUND", "Asset binding is unavailable.");
       } catch (err) {
         logError("worker_unhandled_error", { code: extractErrorCode(err) });
-        return errorJson(500, "SERVER_ERROR", "Unexpected server error.");
+        return withCors(
+          request,
+          workerEnv,
+          errorJson(500, "SERVER_ERROR", "Unexpected server error."),
+        );
       }
     },
   };

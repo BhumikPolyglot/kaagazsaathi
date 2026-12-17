@@ -63,6 +63,7 @@ function makeEnv(overrides: Partial<Cloudflare.Env> = {}): Cloudflare.Env {
     EXPLAINER_PROVIDER: "gemini",
     MAX_IMAGE_BYTES: "5242880",
     MODEL_TIMEOUT_MS: "15000",
+    CORS_ORIGIN: "https://kaagazsaathi.pages.dev",
     ...overrides,
   };
 }
@@ -284,5 +285,44 @@ describe("Cloudflare Worker fetch handler", () => {
 
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("asset:https://kaagazsaathi.example/about");
+  });
+
+  it("allows CORS from https://kaagazsaathi.pages.dev and Pages previews, and rejects unknown origins", async () => {
+    const worker = createWorkerHandler({ provider: okProvider });
+
+    const preflight = await worker.fetch!(
+      new Request("https://kaagazsaathi.murliprajapati228.workers.dev/api/explain", {
+        method: "OPTIONS",
+        headers: { Origin: "https://kaagazsaathi.pages.dev" },
+      }),
+      makeEnv(),
+      makeCtx(),
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://kaagazsaathi.pages.dev",
+    );
+
+    const previewRes = await worker.fetch!(
+      new Request("https://kaagazsaathi.murliprajapati228.workers.dev/api/health", {
+        headers: { Origin: "https://abc123.kaagazsaathi.pages.dev" },
+      }),
+      makeEnv(),
+      makeCtx(),
+    );
+    expect(previewRes.status).toBe(200);
+    expect(previewRes.headers.get("Access-Control-Allow-Origin")).toBe(
+      "https://abc123.kaagazsaathi.pages.dev",
+    );
+
+    const untrustedRes = await worker.fetch!(
+      new Request("https://kaagazsaathi.murliprajapati228.workers.dev/api/health", {
+        headers: { Origin: "https://evil.example" },
+      }),
+      makeEnv(),
+      makeCtx(),
+    );
+    expect(untrustedRes.status).toBe(200);
+    expect(untrustedRes.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 });

@@ -7,6 +7,28 @@ import type {
 } from "@shared/schema";
 
 const REQUEST_TIMEOUT_MS = 25_000;
+const DEFAULT_WORKER_API_ORIGIN =
+  "https://kaagazsaathi.murliprajapati228.workers.dev";
+
+function getApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)
+    ?.trim()
+    .replace(/\/+$/, "");
+  if (configured) return configured;
+
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname.endsWith(".pages.dev")
+  ) {
+    return DEFAULT_WORKER_API_ORIGIN;
+  }
+
+  return "";
+}
+
+function apiUrl(path: string): string {
+  return `${getApiBaseUrl()}${path}`;
+}
 
 export type ExplainCallResult =
   | ApiResponse
@@ -77,7 +99,7 @@ export async function explainDocument(params: {
   const form = new FormData();
   form.append("image", params.image, "document.jpg");
   form.append("language", params.language);
-  return postForm<ApiResponse>("/api/explain", form);
+  return postForm<ApiResponse>(apiUrl("/api/explain"), form);
 }
 
 /**
@@ -98,5 +120,5 @@ export async function askFollowUp(params: {
   form.append("question", params.question);
   form.append("context", JSON.stringify(params.context));
   form.append("history", JSON.stringify(params.history));
-  return postForm<FollowUpApiResponse>("/api/follow-up", form);
+  return postForm<FollowUpApiResponse>(apiUrl("/api/follow-up"), form);
 }
