@@ -13,7 +13,6 @@ import {
   ModelOutputError,
   ModelUnavailableError,
 } from "./services/explainer";
-import { GeminiProvider } from "./services/gemini";
 import { MockProvider, type VisionProvider } from "./services/provider";
 import {
   WorkersAiBindingProvider,
@@ -23,7 +22,6 @@ import {
 const LanguageSchema = z.enum(["hi", "en"]);
 const DEFAULT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const DEFAULT_MODEL_TIMEOUT_MS = 15_000;
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 const MAX_MULTIPART_OVERHEAD_BYTES = 512 * 1024;
 
@@ -34,9 +32,7 @@ export interface WorkerRuntimeOptions {
   timeoutMs?: number;
 }
 
-type WorkerEnv = Cloudflare.Env & {
-  GEMINI_API_KEY?: string;
-};
+type WorkerEnv = Cloudflare.Env;
 
 const PAGES_PREVIEW_ORIGIN_RE =
   /^https:\/\/[a-z0-9-]+\.kaagazsaathi\.pages\.dev$/;
@@ -121,11 +117,6 @@ function parsePositiveInt(raw: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-function readOptionalSecret(env: WorkerEnv, key: "GEMINI_API_KEY"): string {
-  const val = env[key];
-  return typeof val === "string" ? val.trim() : "";
-}
-
 function adaptWorkersAi(ai: Ai): WorkersAiRunner {
   return {
     run: (model: string, inputs: Record<string, unknown>) =>
@@ -160,32 +151,20 @@ function resolveProviders(
     };
   }
 
-  const mode = (env.EXPLAINER_PROVIDER ?? "gemini").trim().toLowerCase();
-  const geminiKey = readOptionalSecret(env, "GEMINI_API_KEY");
-  const geminiModel =
-    (env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
-  const workersAiModel =
-    (env.CLOUDFLARE_AI_MODEL ?? DEFAULT_WORKERS_AI_MODEL).trim() ||
-    DEFAULT_WORKERS_AI_MODEL;
-
-  const workersAiProvider = env.AI
-    ? new WorkersAiBindingProvider(adaptWorkersAi(env.AI), workersAiModel)
-    : undefined;
-
+  const mode = (env.EXPLAINER_PROVIDER ?? "workers-ai").trim().toLowerCase();
   if (mode === "mock") {
     return { provider: new MockProvider(), fallbackProvider: undefined };
   }
 
-  if (mode === "workers-ai" || mode === "cloudflare" || geminiKey.length === 0) {
-    return {
-      provider: workersAiProvider,
-      fallbackProvider: undefined,
-    };
-  }
+  const workersAiModel =
+    (env.CLOUDFLARE_AI_MODEL ?? DEFAULT_WORKERS_AI_MODEL).trim() ||
+    DEFAULT_WORKERS_AI_MODEL;
 
   return {
-    provider: new GeminiProvider({ apiKey: geminiKey, model: geminiModel }),
-    fallbackProvider: workersAiProvider,
+    provider: env.AI
+      ? new WorkersAiBindingProvider(adaptWorkersAi(env.AI), workersAiModel)
+      : undefined,
+    fallbackProvider: undefined,
   };
 }
 

@@ -49,8 +49,7 @@ interface BindingResponseShape {
 /**
  * Native Cloudflare Workers AI binding provider (`env.AI.run(...)`).
  * Avoids external REST round-trips and API token management inside Workers,
- * while sharing the exact same grounded prompts, RAG context and JSON schemas
- * as GeminiProvider.
+ * while using KaagazSaathi's grounded prompts, RAG context and JSON schemas.
  */
 export class WorkersAiBindingProvider implements VisionProvider {
   private readonly model: string;

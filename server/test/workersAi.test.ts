@@ -93,7 +93,7 @@ describe("WorkersAiProvider", () => {
     ).toThrow(/model/i);
   });
 
-  it("sends Gemini prompt, RAG guidance, base64 image and json_schema to Cloudflare REST API", async () => {
+  it("sends prompt, RAG guidance, base64 image and json_schema to Cloudflare REST API", async () => {
     let capturedUrl = "";
     let capturedAuth = "";
     let capturedBody: Record<string, unknown> = {};
@@ -221,22 +221,21 @@ describe("WorkersAiProvider", () => {
   });
 });
 
-describe("loadConfig Cloudflare fallback config", () => {
-  it("allows starting without GEMINI_API_KEY when Cloudflare credentials are configured", () => {
+describe("loadConfig Workers AI config", () => {
+  it("loads Workers AI config by default when Cloudflare credentials are configured", () => {
     const cfg = loadConfig({
       NODE_ENV: "production",
       CLOUDFLARE_ACCOUNT_ID: "acct_1234",
       CLOUDFLARE_API_TOKEN: "cf_tok_1234",
     });
-    expect(cfg.provider).toBe("gemini");
-    expect(cfg.geminiApiKey).toBe("");
+    expect(cfg.provider).toBe("workers-ai");
     expect(cfg.cloudflareAccountId).toBe("acct_1234");
-    expect(cfg.cloudflareAiModel).toBe("@cf/meta/llama-3.2-11b-vision-instruct");
+    expect(cfg.cloudflareAiModel).toBe("@cf/meta/llama-4-scout-17b-16e-instruct");
   });
 
-  it("throws if neither GEMINI_API_KEY nor Cloudflare credentials are present in gemini mode", () => {
+  it("throws if Cloudflare credentials are missing in workers-ai mode", () => {
     expect(() =>
-      loadConfig({ NODE_ENV: "production", EXPLAINER_PROVIDER: "gemini" }),
-    ).toThrow(/GEMINI_API_KEY/);
+      loadConfig({ NODE_ENV: "production", EXPLAINER_PROVIDER: "workers-ai" }),
+    ).toThrow(/CLOUDFLARE_ACCOUNT_ID/);
   });
 });

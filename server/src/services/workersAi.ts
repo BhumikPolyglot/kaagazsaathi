@@ -49,9 +49,9 @@ interface CloudflareWorkersAiEnvelope {
 }
 
 /**
- * Cloudflare Workers AI REST provider. Uses the exact same grounded prompts,
- * RAG context and JSON schemas as GeminiProvider. Keeps credentials strictly
- * server-side and never logs prompts, images, tokens or raw responses.
+ * Cloudflare Workers AI REST provider. Uses KaagazSaathi's grounded prompts,
+ * RAG context and JSON schemas. Keeps credentials strictly server-side and
+ * never logs prompts, images, tokens or raw responses.
  */
 export class WorkersAiProvider implements VisionProvider {
   private readonly endpoint: string;

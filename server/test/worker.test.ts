@@ -58,9 +58,8 @@ function makeEnv(overrides: Partial<Cloudflare.Env> = {}): Cloudflare.Env {
           status: 200,
         }),
     } as unknown as Fetcher,
-    GEMINI_MODEL: "gemini-2.5-flash-lite" as Cloudflare.Env["GEMINI_MODEL"],
     CLOUDFLARE_AI_MODEL: "@cf/meta/llama-4-scout-17b-16e-instruct",
-    EXPLAINER_PROVIDER: "gemini",
+    EXPLAINER_PROVIDER: "workers-ai",
     MAX_IMAGE_BYTES: "5242880",
     MODEL_TIMEOUT_MS: "15000",
     CORS_ORIGIN: "https://kaagazsaathi.pages.dev",
@@ -228,7 +227,7 @@ describe("Cloudflare Worker fetch handler", () => {
     expect(body.result.answer).toContain("20 December 2026");
   });
 
-  it("uses native env.AI WorkersAiBindingProvider when GEMINI_API_KEY is absent", async () => {
+  it("routes requests through native env.AI WorkersAiBindingProvider", async () => {
     const runSpy = vi.fn<WorkersAiRunner["run"]>(async () => ({
       response: JSON.stringify(validExplainOutput),
     }));
@@ -248,7 +247,7 @@ describe("Cloudflare Worker fetch handler", () => {
     );
   });
 
-  it("falls back to WorkersAiBindingProvider when primary Gemini provider fails", async () => {
+  it("uses WorkersAiBindingProvider as fallback when a custom primary provider fails", async () => {
     const runSpy = vi.fn<WorkersAiRunner["run"]>(async () => ({
       response: JSON.stringify(validExplainOutput),
     }));

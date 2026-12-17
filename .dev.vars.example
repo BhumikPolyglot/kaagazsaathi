@@ -1,4 +1,2 @@
-# Local secrets for `wrangler dev`. Copy to `.dev.vars` (gitignored).
-# In production, set GEMINI_API_KEY via `wrangler secret put GEMINI_API_KEY`
-# or in Cloudflare Dashboard -> Worker -> Settings -> Variables and Secrets.
-GEMINI_API_KEY=
+# Local secrets/overrides for `wrangler dev`. Copy to `.dev.vars` (gitignored).
+# Workers AI uses the native `AI` binding configured in wrangler.jsonc (no API key needed).
