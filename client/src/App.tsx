@@ -1,32 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import {
   MAX_FOLLOW_UP_HISTORY,
-  type ApiErrorCode,
-  type ExplainResult,
   type Language,
 } from "@shared/schema";
-import { DocumentCapture } from "./components/DocumentCapture";
-import { ErrorFallback } from "./components/ErrorFallback";
-import { FollowUpPanel, type FollowUpTurnView } from "./components/FollowUpPanel";
-import { LoadingState } from "./components/LoadingState";
-import { RefusalCard } from "./components/RefusalCard";
-import { ResultCard } from "./components/ResultCard";
+import type { FollowUpTurnView } from "./components/FollowUpPanel";
+import { LandingPage } from "./components/LandingPage";
+import { LanguageGate } from "./components/LanguageGate";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
+import { TryWorkspace } from "./components/TryWorkspace";
 import { askFollowUp, explainDocument } from "./lib/api";
 import { FLOW_COPY, LANDING_COPY } from "./lib/copy";
+import type { AppView, FlowErrorCode, FlowStage } from "./lib/flow-types";
 import { ImagePrepError, prepareImageForUpload } from "./lib/image";
-
-type FlowErrorCode = ApiErrorCode | "NETWORK" | "IMAGE_READ_FAILED";
-
-type Stage =
-  | { kind: "idle" }
-  | { kind: "preparing" }
-  | { kind: "loading"; image: Blob; switching: boolean }
-  | { kind: "result"; image: Blob; result: ExplainResult }
-  | { kind: "error"; code: FlowErrorCode; image: Blob | null };
 
 export function App() {
   const [language, setLanguage] = useState<Language>("hi");
-  const [stage, setStage] = useState<Stage>({ kind: "idle" });
+  const [showGate, setShowGate] = useState(true);
+  const [view, setView] = useState<AppView>("home");
+  const [stage, setStage] = useState<FlowStage>({ kind: "idle" });
   const requestId = useRef(0);
   const followUpRequestId = useRef(0);
   const [followUps, setFollowUps] = useState<FollowUpTurnView[]>([]);
@@ -39,8 +31,37 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = landing.title;
-  }, [language, landing.title]);
+    document.title = showGate
+      ? `${landing.brand} — ${landing.gate.heading}`
+      : view === "try"
+        ? `${landing.tryPage.title} — ${landing.brand}`
+        : landing.title;
+  }, [language, landing, showGate, view]);
+
+  function handleGateSelect(next: Language) {
+    setLanguage(next);
+    setShowGate(false);
+    setView("home");
+    window.scrollTo(0, 0);
+  }
+
+  function goTry() {
+    setView("try");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function navigateHome(sectionId: string) {
+    if (view !== "home") {
+      setView("home");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+  }
 
   function clearFollowUps() {
     followUpRequestId.current += 1;
@@ -108,10 +129,7 @@ export function App() {
     if (id !== followUpRequestId.current) return;
     setFollowUpLoading(false);
     if (response.status === "ok") {
-      setFollowUps((turns) => [
-        ...turns,
-        { question, result: response.result },
-      ]);
+      setFollowUps((turns) => [...turns, { question, result: response.result }]);
       setFollowUpInput("");
     } else {
       setFollowUpError(response.code);
@@ -121,13 +139,15 @@ export function App() {
   function handleToggleLanguage() {
     const next: Language = language === "hi" ? "en" : "hi";
     setLanguage(next);
-    // If a document is already loaded, re-explain it in the new language
-    // using the in-memory image; nothing is stored.
-    if (
-      (stage.kind === "result" || stage.kind === "error") &&
-      stage.image
-    ) {
+    // Re-explain the in-memory document when a result is already on screen.
+    if ((stage.kind === "result" || stage.kind === "error") && stage.image) {
       void runExplain(stage.image, next, true);
+    }
+  }
+
+  function handleRetry() {
+    if (stage.kind === "error" && stage.image) {
+      void runExplain(stage.image, language, true);
     }
   }
 
@@ -139,120 +159,44 @@ export function App() {
 
   const busy = stage.kind === "preparing" || stage.kind === "loading";
 
+  if (showGate) {
+    return <LanguageGate copy={landing} onSelect={handleGateSelect} />;
+  }
+
   return (
-    <div className="page">
-      <header className="site-header">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            क
-          </span>
-          <span className="brand-name">{landing.brand}</span>
-        </div>
-        <button
-          type="button"
-          className="lang-toggle"
-          onClick={handleToggleLanguage}
-          aria-label={landing.toggleAria}
-        >
-          {landing.toggleLabel}
-        </button>
-      </header>
+    <div className="app-shell">
+      <SiteHeader
+        copy={landing}
+        view={view}
+        onNavigate={navigateHome}
+        onTry={goTry}
+        onToggleLanguage={handleToggleLanguage}
+      />
 
-      <main className="hero">
-        {stage.kind === "idle" && (
-          <>
-            <p className="eyebrow">{landing.eyebrow}</p>
-            <h1>
-              {landing.heroLead} <span>{landing.heroEmphasis}</span>
-            </h1>
-            <p className="lead">{landing.intro}</p>
-
-            <DocumentCapture copy={copy} onSelect={handleFile} disabled={busy} />
-
-            <section className="features" aria-label="What it does">
-              {landing.features.map((feature) => (
-                <article key={feature.title}>
-                  <h2>{feature.title}</h2>
-                  <p>{feature.body}</p>
-                </article>
-              ))}
-            </section>
-
-            <p className="disclaimer">{landing.disclaimer}</p>
-          </>
-        )}
-
-        {stage.kind === "preparing" && (
-          <LoadingState copy={copy} />
-        )}
-
-        {stage.kind === "loading" && (
-          <>
-            <LoadingState copy={copy} switchingLanguage={stage.switching} />
-            <div className="toolbar">
-              <button type="button" className="btn-secondary" onClick={reset}>
-                {copy.newDocument}
-              </button>
-            </div>
-          </>
-        )}
-
-        {stage.kind === "result" && (
-          <>
-            <div className="toolbar">
-              <button type="button" className="btn-secondary" onClick={reset}>
-                {copy.newDocument}
-              </button>
-            </div>
-            {stage.result.outcome === "explained" ? (
-              <>
-                <ResultCard result={stage.result} copy={copy} />
-                <FollowUpPanel
-                  copy={copy}
-                  turns={followUps}
-                  question={followUpInput}
-                  onQuestionChange={setFollowUpInput}
-                  onSubmit={() => void handleAskFollowUp()}
-                  loading={followUpLoading}
-                  errorMessage={
-                    followUpError ? copy.errors[followUpError] : null
-                  }
-                />
-              </>
-            ) : (
-              <RefusalCard result={stage.result} copy={copy} />
-            )}
-          </>
-        )}
-
-        {stage.kind === "error" && (
-          <>
-            <PrivacyNoticeInline copy={copy} />
-            <ErrorFallback
-              message={copy.errors[stage.code]}
-              copy={copy}
-              canRetry={stage.image !== null}
-              onRetry={() => {
-                if (stage.image) void runExplain(stage.image, language, true);
-              }}
-              onReset={reset}
-            />
-          </>
+      <main className={view === "home" ? "main-home" : "main-try"}>
+        {view === "home" ? (
+          <LandingPage copy={landing} onTry={goTry} onNavigate={navigateHome} />
+        ) : (
+          <TryWorkspace
+            copy={copy}
+            landing={landing}
+            stage={stage}
+            busy={busy}
+            followUps={followUps}
+            followUpInput={followUpInput}
+            followUpLoading={followUpLoading}
+            followUpError={followUpError}
+            onSelectFile={handleFile}
+            onReset={reset}
+            onRetry={handleRetry}
+            onBackHome={() => navigateHome("home")}
+            onFollowUpInputChange={setFollowUpInput}
+            onSubmitFollowUp={() => void handleAskFollowUp()}
+          />
         )}
       </main>
 
-      <footer className="site-footer">
-        <span>{landing.brand}</span>
-        <span>{landing.footerTagline}</span>
-      </footer>
+      <SiteFooter copy={landing} onTry={goTry} />
     </div>
-  );
-}
-
-function PrivacyNoticeInline({ copy }: { copy: (typeof FLOW_COPY)["hi"] }) {
-  return (
-    <section className="privacy-note" aria-label="Privacy reminder">
-      <strong>{copy.privacyStrong}</strong> {copy.privacyBody}
-    </section>
   );
 }
