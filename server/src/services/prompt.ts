@@ -24,9 +24,14 @@ const MEDICAL_DOCUMENT_RULES = `MEDICAL DOCUMENT RULES
 - For a medicine strip or prescription, explain only the printed details (medicine name, strength, form, quantity, batch/expiry, printed usage instructions). Do not say what condition a medicine treats unless that exact text is printed.
 - For whatYouMayNeedToDo, only restate steps shown on the document, or suggest asking a doctor or pharmacist about what is printed. Keep the "you may need to" phrasing.`;
 
+const FORM_AND_NOTICE_RULES = `FORM AND NOTICE RULES
+- Government forms, application/KYC/bank/scheme forms, declarations, undertakings, certificates, tax/municipal notices and official letters must be explained normally with outcome "explained". Do not refuse a form or official notice as "legal" just because it contains formal wording like "hereby", "declare", "undertaking", "Section", "Act", "Rule" or "Order".
+- For any form (blank or filled), tell the user clearly what the form is for, what sections, fields or supporting documents it asks for, and any deadlines, fees or offices printed on it.
+- Never give legal advice, decide eligibility, or tell the user whether a document is legally valid or enforceable.`;
+
 const REFUSAL_RULES = `REFUSAL RULES — return outcome "refused" only when the document is:
-- "legal": a court order, contract, legal notice, FIR, affidavit or anything requiring legal interpretation. Say plainly that you cannot interpret legal documents and suggest a lawyer or legal aid.
-- "unsupported": anything that is not a government notice, scheme/application form, a utility bill, or a medical document (for example a personal letter, screenshot, meme, photo of people or unknown layout). Say plainly what you can and cannot read.
+- "legal": an active court judgment/order, lawsuit pleading, FIR, lawyer's legal notice, or disputed legal contract that cannot be summarized without legal interpretation. Do NOT refuse application forms, declarations, or routine government/tax/utility notices. When refusing, say plainly that you cannot interpret legal documents and suggest a lawyer or legal aid.
+- "unsupported": anything that is not a government notice, form, declaration, utility bill, or medical document (for example a personal letter, meme, photo of people or unknown layout). Say plainly what you can and cannot read.
 When refusing: set whatThisIs, whatItSays, keyFacts, whatYouMayNeedToDo, whereToVerify and notSureAbout to empty values, fill refusalCategory and refusalMessage, and do not add extra fields.`;
 
 export function buildSystemPrompt(language: Language): string {
@@ -43,6 +48,8 @@ You will receive a photo of a government notice, scheme or application form, an 
 ${SHARED_GROUNDING_RULES}
 
 ${MEDICAL_DOCUMENT_RULES}
+
+${FORM_AND_NOTICE_RULES}
 
 ${REFUSAL_RULES}
 

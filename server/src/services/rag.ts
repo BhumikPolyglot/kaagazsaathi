@@ -142,7 +142,7 @@ export const DOCUMENT_KNOWLEDGE_BASE: readonly RagDocumentChunk[] = [
       "मुकदमा",
     ],
     guidance:
-      "Court orders, contracts, FIRs, affidavits, and legal disputes require legal interpretation and must be refused with refusalCategory 'legal', advising the user to consult a lawyer or legal aid.",
+      "Explain application forms, KYC/bank/declaration forms, and routine government or tax notices normally (what the form is about and what fields/terms are printed) without giving legal advice. Reserve refusalCategory 'legal' only for court orders/judgments, lawsuits, FIRs, lawyer legal notices, or disputed legal contracts requiring legal interpretation.",
   },
   {
     id: "uncertainty-and-blur",
