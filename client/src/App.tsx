@@ -14,9 +14,29 @@ import { FLOW_COPY, LANDING_COPY } from "./lib/copy";
 import type { AppView, FlowErrorCode, FlowStage } from "./lib/flow-types";
 import { ImagePrepError, prepareImageForUpload } from "./lib/image";
 
+const LANGUAGE_STORAGE_KEY = "kaagazsaathi.language";
+
+function readSavedLanguage(): Language | null {
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return saved === "hi" || saved === "en" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLanguage(language: Language): void {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Ignore storage errors (e.g. restricted private browsing).
+  }
+}
+
 export function App() {
-  const [language, setLanguage] = useState<Language>("hi");
-  const [showGate, setShowGate] = useState(true);
+  const [initialLanguage] = useState<Language | null>(() => readSavedLanguage());
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? "hi");
+  const [showGate, setShowGate] = useState(initialLanguage === null);
   const [view, setView] = useState<AppView>("home");
   const [stage, setStage] = useState<FlowStage>({ kind: "idle" });
   const requestId = useRef(0);
@@ -39,6 +59,7 @@ export function App() {
   }, [language, landing, showGate, view]);
 
   function handleGateSelect(next: Language) {
+    saveLanguage(next);
     setLanguage(next);
     setShowGate(false);
     setView("home");
@@ -138,6 +159,7 @@ export function App() {
 
   function handleToggleLanguage() {
     const next: Language = language === "hi" ? "en" : "hi";
+    saveLanguage(next);
     setLanguage(next);
     // Re-explain the in-memory document when a result is already on screen.
     if ((stage.kind === "result" || stage.kind === "error") && stage.image) {
