@@ -10,6 +10,8 @@ interface SiteHeaderProps {
   view: AppView;
   topOffset?: number;
   transparentOverHero?: boolean;
+  canInstall?: boolean;
+  onInstallApp?: () => void;
   onNavigate: (sectionId: string) => void;
   onTry: () => void;
   onToggleLanguage: () => void;
@@ -40,6 +42,8 @@ export function SiteHeader({
   view,
   topOffset = 0,
   transparentOverHero = false,
+  canInstall = false,
+  onInstallApp,
   onNavigate,
   onTry,
   onToggleLanguage,
@@ -176,6 +180,15 @@ export function SiteHeader({
         </div>
 
         <div className="header-actions">
+          {canInstall && onInstallApp && (
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={onInstallApp}
+            >
+              {language === "hi" ? "ऐप इंस्टॉल करें" : "Install App"}
+            </button>
+          )}
           <button
             type="button"
             className="lang-toggle notranslate"
@@ -271,6 +284,18 @@ export function SiteHeader({
             >
               {copy.toggleLabel}
             </button>
+            {canInstall && onInstallApp && (
+              <button
+                type="button"
+                className="ts-drawer-lang"
+                onClick={() => {
+                  onInstallApp();
+                  setMenuOpen(false);
+                }}
+              >
+                {language === "hi" ? "ऐप इंस्टॉल करें" : "Install App"}
+              </button>
+            )}
             <button type="button" className="nav-quick" onClick={handleTryClick}>
               <span>{copy.nav.try}</span>
               <i aria-hidden="true">→</i>

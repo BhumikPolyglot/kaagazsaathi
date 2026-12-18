@@ -8,6 +8,12 @@ import { askFollowUp, explainDocument } from "./lib/api";
 import { FLOW_COPY, LANDING_COPY } from "./lib/copy";
 import type { AppView, FlowErrorCode, FlowStage } from "./lib/flow-types";
 import { ImagePrepError, prepareImageForUpload } from "./lib/image";
+import {
+  claimSharedFile,
+  isStandaloneMode,
+  readLaunchParams,
+  useInstallPrompt,
+} from "./lib/pwa";
 
 const LandingPage = lazy(() =>
   import("./components/LandingPage").then((m) => ({ default: m.LandingPage })),
@@ -44,8 +50,22 @@ export function App() {
   const languageRef = useRef<Language>(language);
   languageRef.current = language;
 
+  const [initialLaunch] = useState(() => readLaunchParams());
+  const defaultLaunchView: AppView =
+    initialLaunch.view === "try" ||
+    (initialLaunch.view !== "home" && isStandaloneMode())
+      ? "try"
+      : "home";
+
   const [showGate, setShowGate] = useState(initialLanguage === null);
-  const [view, setView] = useState<AppView>("home");
+  const [view, setView] = useState<AppView>(defaultLaunchView);
+  const [pendingAction, setPendingAction] = useState<"camera" | "gallery" | null>(
+    initialLaunch.action,
+  );
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== "undefined" ? !navigator.onLine : false,
+  );
+  const { canInstall, isIos, promptInstall } = useInstallPrompt();
   const [stage, setStage] = useState<FlowStage>({ kind: "idle" });
   const requestId = useRef(0);
   const followUpRequestId = useRef(0);
@@ -66,12 +86,47 @@ export function App() {
         : landing.title;
   }, [language, landing, showGate, view]);
 
+  useEffect(() => {
+    const onOnline = () => setIsOffline(false);
+    const onOffline = () => setIsOffline(true);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    const token = initialLaunch.shareToken;
+    if (!token) return;
+    let active = true;
+    void claimSharedFile(token).then((sharedFile) => {
+      if (!active) return;
+      try {
+        window.history.replaceState(null, "", "/?view=try");
+      } catch {
+        // Ignore history restriction.
+      }
+      if (sharedFile) {
+        setShowGate(false);
+        setView("try");
+        void handleFile(sharedFile);
+      }
+    });
+    return () => {
+      active = false;
+    };
+    // Run once on initial launch when shared via Web Share Target.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function handleGateSelect(next: Language) {
     saveLanguage(next);
     languageRef.current = next;
     setLanguage(next);
     setShowGate(false);
-    setView("home");
+    setView(defaultLaunchView);
     window.scrollTo(0, 0);
   }
 
@@ -234,6 +289,8 @@ export function App() {
         copy={landing}
         view={view}
         transparentOverHero={view === "home"}
+        canInstall={canInstall}
+        onInstallApp={() => void promptInstall()}
         onNavigate={navigateHome}
         onTry={goTry}
         onToggleLanguage={handleToggleLanguage}
@@ -251,10 +308,17 @@ export function App() {
             />
           ) : (
             <TryWorkspace
+              language={language}
               copy={copy}
               landing={landing}
               stage={stage}
               busy={busy}
+              isOffline={isOffline}
+              canInstall={canInstall}
+              isIos={isIos}
+              initialAction={pendingAction}
+              onConsumedAction={() => setPendingAction(null)}
+              onPromptInstall={() => void promptInstall()}
               followUps={followUps}
               followUpInput={followUpInput}
               followUpLoading={followUpLoading}

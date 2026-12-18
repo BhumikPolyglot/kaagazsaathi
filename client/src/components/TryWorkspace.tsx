@@ -1,3 +1,4 @@
+import type { Language } from "@shared/schema";
 import { DocumentCapture } from "./DocumentCapture";
 import { ErrorFallback } from "./ErrorFallback";
 import { FollowUpPanel, type FollowUpTurnView } from "./FollowUpPanel";
@@ -9,10 +10,17 @@ import type { FlowCopy, LandingCopy } from "../lib/copy";
 import type { FlowErrorCode, FlowStage } from "../lib/flow-types";
 
 interface TryWorkspaceProps {
+  language: Language;
   copy: FlowCopy;
   landing: LandingCopy;
   stage: FlowStage;
   busy: boolean;
+  isOffline?: boolean;
+  canInstall?: boolean;
+  isIos?: boolean;
+  initialAction?: "camera" | "gallery" | null;
+  onConsumedAction?: () => void;
+  onPromptInstall?: () => void;
   followUps: FollowUpTurnView[];
   followUpInput: string;
   followUpLoading: boolean;
@@ -26,10 +34,17 @@ interface TryWorkspaceProps {
 }
 
 export function TryWorkspace({
+  language,
   copy,
   landing,
   stage,
   busy,
+  isOffline = false,
+  canInstall = false,
+  isIos = false,
+  initialAction = null,
+  onConsumedAction,
+  onPromptInstall,
   followUps,
   followUpInput,
   followUpLoading,
@@ -50,7 +65,25 @@ export function TryWorkspace({
           <button type="button" className="back-link" onClick={onBackHome}>
             <span aria-hidden="true">←</span> {tryCopy.back}
           </button>
+
+          {canInstall && onPromptInstall && (
+            <button
+              type="button"
+              className="try-install-btn"
+              onClick={onPromptInstall}
+            >
+              {language === "hi" ? "ऐप इंस्टॉल करें ↓" : "Install app ↓"}
+            </button>
+          )}
         </div>
+
+        {isOffline && (
+          <div className="try-offline-banner" role="status">
+            {language === "hi"
+              ? "आप अभी ऑफ़लाइन हैं। नया दस्तावेज़ समझने के लिए इंटरनेट कनेक्शन चालू करें।"
+              : "You are currently offline. Connect to the internet to explain a new document."}
+          </div>
+        )}
 
         {stage.kind === "idle" ? (
           <div className="try-studio">
@@ -77,10 +110,25 @@ export function TryWorkspace({
                   </li>
                 ))}
               </ol>
+
+              {isIos && !canInstall && (
+                <p className="try-ios-hint">
+                  {language === "hi"
+                    ? "सीधे होम स्क्रीन से खोलने के लिए Safari में Share → Add to Home Screen चुनें।"
+                    : 'Tip: Tap Share → "Add to Home Screen" in Safari to launch straight to the camera.'}
+                </p>
+              )}
             </div>
 
             <div className="try-studio-upload">
-              <DocumentCapture copy={copy} onSelect={onSelectFile} disabled={busy} />
+              <DocumentCapture
+                language={language}
+                copy={copy}
+                onSelect={onSelectFile}
+                disabled={busy}
+                initialAction={initialAction}
+                onConsumedAction={onConsumedAction}
+              />
               <p className="try-disclaimer-note">{copy.disclaimer}</p>
             </div>
           </div>
