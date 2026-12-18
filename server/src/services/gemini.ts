@@ -80,7 +80,7 @@ export class GeminiProvider implements VisionProvider {
     return this.generateWithImage({
       mimeType: input.mimeType,
       imageBase64: input.imageBase64,
-      userPrompt: buildUserPrompt(),
+      userPrompt: buildUserPrompt(input.language),
       systemPrompt: buildSystemPrompt(input.language),
       jsonSchema: RESPONSE_JSON_SCHEMA,
       maxOutputTokens: 2048,

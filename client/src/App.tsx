@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { MAX_FOLLOW_UP_HISTORY, type Language } from "@shared/schema";
 import type { FollowUpTurnView } from "./components/FollowUpPanel";
+import { resetGoogleTranslate } from "./components/GoogleTranslate";
 import { LanguageGate } from "./components/LanguageGate";
 import { SiteHeader } from "./components/SiteHeader";
 import { askFollowUp, explainDocument } from "./lib/api";
@@ -45,7 +46,6 @@ export function App() {
 
   const [showGate, setShowGate] = useState(initialLanguage === null);
   const [view, setView] = useState<AppView>("home");
-  const [promoVisible, setPromoVisible] = useState(true);
   const [stage, setStage] = useState<FlowStage>({ kind: "idle" });
   const requestId = useRef(0);
   const followUpRequestId = useRef(0);
@@ -175,12 +175,32 @@ export function App() {
     }
   }
 
-  function handleToggleLanguage() {
-    const next: Language = language === "hi" ? "en" : "hi";
+  function applyLanguage(next: Language) {
+    if (next === "en") {
+      resetGoogleTranslate();
+    }
     saveLanguage(next);
     languageRef.current = next;
     setLanguage(next);
     // Re-run in-flight, completed, or errored explanation in the newly selected language.
+    if (
+      (stage.kind === "loading" || stage.kind === "result" || stage.kind === "error") &&
+      stage.image
+    ) {
+      void runExplain(stage.image, next, true);
+    }
+  }
+
+  function handleToggleLanguage() {
+    const next: Language = languageRef.current === "hi" ? "en" : "hi";
+    applyLanguage(next);
+  }
+
+  function handleGoogleTranslateSelect(next: Language) {
+    if (next === languageRef.current) return;
+    saveLanguage(next);
+    languageRef.current = next;
+    setLanguage(next);
     if (
       (stage.kind === "loading" || stage.kind === "result" || stage.kind === "error") &&
       stage.image
@@ -213,11 +233,11 @@ export function App() {
         language={language}
         copy={landing}
         view={view}
-        topOffset={view === "home" && promoVisible ? 44 : 0}
         transparentOverHero={view === "home"}
         onNavigate={navigateHome}
         onTry={goTry}
         onToggleLanguage={handleToggleLanguage}
+        onSelectSiteLanguage={handleGoogleTranslateSelect}
       />
 
       <main id="main-content" className={view === "home" ? "main-home" : "main-try"}>
@@ -226,8 +246,6 @@ export function App() {
             <LandingPage
               language={language}
               copy={landing}
-              promoVisible={promoVisible}
-              onClosePromo={() => setPromoVisible(false)}
               onTry={goTry}
               onNavigate={navigateHome}
             />

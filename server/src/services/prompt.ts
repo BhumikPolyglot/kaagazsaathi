@@ -73,8 +73,8 @@ LANGUAGE: Write all human-readable values in ${LANGUAGE_NAMES[language]}.
 The user prompt and image are the document to explain. Return only the JSON object.`;
 }
 
-export function buildUserPrompt(): string {
-  return "Explain the attached document image following the rules. Return JSON only.";
+export function buildUserPrompt(language: Language = "hi"): string {
+  return `Explain the attached document image in ${LANGUAGE_NAMES[language]} following the rules. Write all human-readable fields in ${LANGUAGE_NAMES[language]}. Return JSON only.`;
 }
 
 export interface FollowUpPromptInput {
@@ -158,5 +158,5 @@ ${historyBlock}
 ${input.question}
 </question>
 
-Follow the rules. Return JSON only.`;
+Answer in ${LANGUAGE_NAMES[input.language]}. Follow the rules. Return JSON only.`;
 }

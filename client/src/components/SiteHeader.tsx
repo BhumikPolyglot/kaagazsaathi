@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Language } from "@shared/schema";
+import { GoogleTranslate } from "./GoogleTranslate";
 import type { LandingCopy } from "../lib/copy";
 import type { AppView } from "../lib/flow-types";
 
@@ -12,11 +13,12 @@ interface SiteHeaderProps {
   onNavigate: (sectionId: string) => void;
   onTry: () => void;
   onToggleLanguage: () => void;
+  onSelectSiteLanguage?: (language: Language) => void;
 }
 
 function BrandLogo() {
   return (
-    <span className="ks-brand-lockup">
+    <span className="ks-brand-lockup notranslate" translate="no">
       <span className="ks-brand-icon" aria-hidden="true">
         क
       </span>
@@ -36,6 +38,7 @@ export function SiteHeader({
   onNavigate,
   onTry,
   onToggleLanguage,
+  onSelectSiteLanguage,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -163,10 +166,15 @@ export function SiteHeader({
           })}
         </nav>
 
+        <div className="ts-translate-slot">
+          <GoogleTranslate onSelectSiteLanguage={onSelectSiteLanguage} />
+        </div>
+
         <div className="header-actions">
           <button
             type="button"
-            className="lang-toggle"
+            className="lang-toggle notranslate"
+            translate="no"
             onClick={onToggleLanguage}
             aria-label={copy.toggleAria}
           >
@@ -182,17 +190,28 @@ export function SiteHeader({
           </button>
         </div>
 
-        <button
-          ref={hamburgerRef}
-          type="button"
-          className="ts-hamburger"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation-drawer"
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? "×" : "☰"}
-        </button>
+        <div className="ts-mobile-right">
+          <button
+            type="button"
+            className="lang-toggle mobile-lang-btn notranslate"
+            translate="no"
+            onClick={onToggleLanguage}
+            aria-label={copy.toggleAria}
+          >
+            {copy.toggleLabel}
+          </button>
+          <button
+            ref={hamburgerRef}
+            type="button"
+            className="ts-hamburger"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation-drawer"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? "×" : "☰"}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -238,7 +257,8 @@ export function SiteHeader({
           <div className="ts-drawer-actions">
             <button
               type="button"
-              className="ts-drawer-lang"
+              className="ts-drawer-lang notranslate"
+              translate="no"
               onClick={() => {
                 onToggleLanguage();
                 setMenuOpen(false);

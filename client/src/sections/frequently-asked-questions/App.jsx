@@ -23,7 +23,7 @@ function Collapse({ open, id, labelledBy, children, className = '' }) {
       const frame = requestAnimationFrame(() => requestAnimationFrame(() => setHeight(0)));
       return () => cancelAnimationFrame(frame);
     }
-  }, [open]);
+  }, [open, children]);
 
   return (
     <section

@@ -104,6 +104,16 @@ body {
   min-height: 100%;
   background: var(--apple-bg);
   color: var(--apple-ink);
+  top: 0 !important;
+  position: static !important;
+}
+
+/* Hide Google Translate's injected top toolbar frame */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+body > .skiptranslate {
+  display: none !important;
 }
 
 button,

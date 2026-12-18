@@ -132,7 +132,7 @@ export class WorkersAiBindingProvider implements VisionProvider {
     return this.generateWithImage({
       mimeType: input.mimeType,
       imageBase64: input.imageBase64,
-      userPrompt: buildUserPrompt(),
+      userPrompt: buildUserPrompt(input.language),
       systemPrompt: buildSystemPrompt(input.language),
       jsonSchema: RESPONSE_JSON_SCHEMA,
       maxTokens: 2048,

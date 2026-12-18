@@ -125,69 +125,6 @@ function CTA({ className = '', label, onTry }) {
   );
 }
 
-function Promo({ onClose, language, onTry }) {
-  const [info, setInfo] = useState(false);
-  const ctaLabel = language === 'hi' ? 'दस्तावेज़ समझें' : 'Explain a document';
-  return (
-    <div className="promo" role="region" aria-label={language === 'hi' ? 'गोपनीयता सूचना' : 'Privacy notice'}>
-      <span className="promo-text">
-        {language === 'hi' ? (
-          <>
-            कोई लॉगिन नहीं · <b>आपकी फ़ोटो सेव नहीं होती</b> — हिन्दी या अंग्रेज़ी में समझें
-          </>
-        ) : (
-          <>
-            No login required · <b>We never save your photos</b> — Hindi or English
-          </>
-        )}
-      </span>
-      <div className="promo-controls">
-        <button type="button" className="coupon" onClick={onTry}>
-          {ctaLabel} →
-        </button>
-        <div
-          className="info-wrap"
-          onMouseEnter={() => setInfo(true)}
-          onMouseLeave={() => setInfo(false)}
-        >
-          <button
-            type="button"
-            className="info"
-            aria-label={language === 'hi' ? 'गोपनीयता विवरण' : 'Privacy details'}
-            aria-expanded={info}
-            onFocus={() => setInfo(true)}
-            onBlur={() => setInfo(false)}
-            onClick={() => setInfo((v) => !v)}
-          >
-            ⓘ
-          </button>
-          {info && (
-            <div className="offer-tooltip">
-              <b>{language === 'hi' ? 'शून्य डेटा संग्रहण' : 'Zero-Storage Privacy'}</b>
-              <p>
-                {language === 'hi'
-                  ? 'फ़ोटो आपके ब्राउज़र में छोटी होकर केवल व्याख्या के लिए पढ़ी जाती है। हम इसे कभी सेव नहीं करते।'
-                  : 'Photos are resized in your browser and read only to explain your document. We never store images.'}
-              </p>
-              <button type="button" onClick={() => setInfo(false)}>
-                {language === 'hi' ? 'बंद करें' : 'Close'}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-      <button
-        type="button"
-        className="promo-close"
-        aria-label={language === 'hi' ? 'सूचना बंद करें' : 'Close notice'}
-        onClick={onClose}
-      >
-        ×
-      </button>
-    </div>
-  );
-}
-
 function Stats({ language, reducedMotion }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -266,8 +203,6 @@ function Stats({ language, reducedMotion }) {
 
 export default function App({
   language = 'hi',
-  promoVisible = true,
-  onClosePromo,
   onTry,
 }) {
   const slides = HERO_WALKTHROUGHS[language] || HERO_WALKTHROUGHS.en;
@@ -289,12 +224,7 @@ export default function App({
 
   return (
     <div id="home" className="hero-section-shell">
-      {promoVisible && <Promo onClose={onClosePromo} language={language} onTry={onTry} />}
-      <section
-        id="homepage-hero"
-        className="hero"
-        style={{ '--promo-height': promoVisible ? '44px' : '0px' }}
-      >
+      <section id="homepage-hero" className="hero">
         <div className="dynamic-background" aria-hidden="true">
           <img
             className="hero-bg-image"

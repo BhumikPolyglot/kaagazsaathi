@@ -27,8 +27,6 @@ import "../sections/start-your-free-website/style.css";
 interface LandingPageProps {
   language: Language;
   copy: LandingCopy;
-  promoVisible: boolean;
-  onClosePromo: () => void;
   onTry: () => void;
   onNavigate: (sectionId: string) => void;
 }
@@ -36,8 +34,6 @@ interface LandingPageProps {
 export function LandingPage({
   language,
   copy,
-  promoVisible,
-  onClosePromo,
   onTry,
   onNavigate,
 }: LandingPageProps) {
@@ -46,8 +42,6 @@ export function LandingPage({
       <div className="a-website-makes-it-real-root">
         <AWebsiteMakesItReal
           language={language}
-          promoVisible={promoVisible}
-          onClosePromo={onClosePromo}
           onTry={onTry}
         />
       </div>
