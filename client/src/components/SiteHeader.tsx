@@ -19,10 +19,15 @@ interface SiteHeaderProps {
 function BrandLogo() {
   return (
     <span className="ks-brand-lockup notranslate" translate="no">
-      <span className="ks-brand-icon" aria-hidden="true">
-        क
-      </span>
-      <span className="ks-brand-text">KAAGAZSAATHI</span>
+      <img
+        src="/logo.jpg"
+        alt=""
+        className="ks-brand-logo-img"
+        width="30"
+        height="30"
+        aria-hidden="true"
+      />
+      <span className="ks-brand-text">KaagazSaathi</span>
     </span>
   );
 }

@@ -190,10 +190,20 @@ a {
   line-height: 1;
 }
 
+.ks-brand-logo-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
 .ks-brand-text {
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
 }
 
 .site-nav {
@@ -523,6 +533,12 @@ a {
   display: inline-flex;
   color: #ffffff;
   margin-bottom: 24px;
+}
+
+.gate-brand .ks-brand-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
 }
 
 .gate-kicker {

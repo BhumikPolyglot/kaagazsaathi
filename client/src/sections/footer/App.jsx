@@ -2,10 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 
 function FooterMark() {
   return (
-    <svg className="logo" width="29" height="24" viewBox="0 0 29 24" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="27" height="22" rx="5" stroke="currentColor" strokeWidth="1.8" />
-      <text x="14.5" y="16.5" textAnchor="middle" fill="currentColor" fontSize="13" fontWeight="600" fontFamily="Clarkson, Noto Sans Devanagari, sans-serif">क</text>
-    </svg>
+    <span className="footer-brand-lockup notranslate" translate="no">
+      <img
+        src="/logo.jpg"
+        alt=""
+        className="footer-logo-img"
+        width="32"
+        height="32"
+        aria-hidden="true"
+      />
+      <span className="footer-brand-name">KaagazSaathi</span>
+    </span>
   );
 }
 
@@ -207,11 +214,22 @@ function Group({ group, onSelect }) {
   return (
     <section className={'link-group ' + (open ? 'expanded' : '')}>
       <h2>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <button
+          type="button"
+          className={group.title === 'KaagazSaathi' ? 'notranslate' : undefined}
+          translate={group.title === 'KaagazSaathi' ? 'no' : undefined}
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+        >
           {group.title}
           <span>{open ? '↑' : '↓'}</span>
         </button>
-        <span className="desktop-heading">{group.title}</span>
+        <span
+          className={group.title === 'KaagazSaathi' ? 'desktop-heading notranslate' : 'desktop-heading'}
+          translate={group.title === 'KaagazSaathi' ? 'no' : undefined}
+        >
+          {group.title}
+        </span>
       </h2>
       <div className="group-links">
         <ul>
@@ -393,7 +411,7 @@ export default function App({ language = 'hi', onTry, onNavigate, onToggleLangua
                 {language === 'hi' ? 'सामान्य सवाल' : 'FAQ'}
               </a>
             </li>
-            <li className="copyright">© 2026 KaagazSaathi</li>
+            <li className="copyright notranslate" translate="no">© 2026 KaagazSaathi</li>
           </ul>
         </div>
       </footer>

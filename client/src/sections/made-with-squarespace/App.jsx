@@ -120,7 +120,13 @@ export default function App({ language = 'hi', onTry }) {
 
           <div className="compare-col compare-plain">
             <span className="col-label">
-              {language === 'hi' ? 'KaagazSaathi की सरल व्याख्या' : 'Plain explanation'}
+              {language === 'hi' ? (
+                <>
+                  <span className="notranslate" translate="no">KaagazSaathi</span> की सरल व्याख्या
+                </>
+              ) : (
+                'Plain explanation'
+              )}
             </span>
             <p className="plain-text">{current.plainSummary}</p>
             <div className="plain-next">

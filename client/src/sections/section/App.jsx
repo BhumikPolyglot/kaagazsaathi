@@ -9,7 +9,11 @@ const RESOURCES_BY_LANG = {
     },
     {
       title: 'Official Confirmation & Safety',
-      body: 'KaagazSaathi gives plain explanations — never legal or medical advice. Always confirm at the printed office.',
+      body: (
+        <>
+          <span className="notranslate" translate="no">KaagazSaathi</span> gives plain explanations — never legal or medical advice. Always confirm at the printed office.
+        </>
+      ),
       action: 'faq',
     },
   ],
@@ -21,7 +25,11 @@ const RESOURCES_BY_LANG = {
     },
     {
       title: 'आधिकारिक पुष्टि और सुरक्षा',
-      body: 'KaagazSaathi सरल व्याख्या देता है — कानूनी या मेडिकल सलाह नहीं। किसी भी कदम से पहले छपे दफ़्तर से पुष्टि करें।',
+      body: (
+        <>
+          <span className="notranslate" translate="no">KaagazSaathi</span> सरल व्याख्या देता है — कानूनी या मेडिकल सलाह नहीं। किसी भी कदम से पहले छपे दफ़्तर से पुष्टि करें।
+        </>
+      ),
       action: 'faq',
     },
   ],

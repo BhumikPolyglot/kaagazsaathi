@@ -15,10 +15,15 @@ export function LanguageGate({ copy, onSelect }: LanguageGateProps) {
       <div className="gate-orb gate-orb-two" aria-hidden="true" />
 
       <section className="gate-card" aria-labelledby="gate-heading">
-        <div className="brand gate-brand">
-          <span className="brand-mark" aria-hidden="true">
-            क
-          </span>
+        <div className="brand gate-brand notranslate" translate="no">
+          <img
+            src="/logo.jpg"
+            alt=""
+            className="ks-brand-logo-img"
+            width="36"
+            height="36"
+            aria-hidden="true"
+          />
           <span className="brand-name">{copy.brand}</span>
         </div>
 
