@@ -1,0 +1,40 @@
+.frequently-asked-questions-root { isolation: isolate; display: block; width: 100%; }
+
+.frequently-asked-questions-root, .frequently-asked-questions-root * {box-sizing:border-box} .frequently-asked-questions-root {margin:0;background:#000;color:#fff;font-family:Clarkson,"Noto Sans Devanagari",Helvetica,sans-serif}
+.frequently-asked-questions-root button {font:inherit;border:0;border-radius:0;color:inherit;background:transparent;cursor:pointer}
+.frequently-asked-questions-root h2, .frequently-asked-questions-root h3, .frequently-asked-questions-root p {margin:0}
+.frequently-asked-questions-root button:focus-visible {outline:2px solid white;outline-offset:-4px}
+.frequently-asked-questions-root .faq-section {position:relative;width:100%}
+.frequently-asked-questions-root .faq-section:before {content:'';position:absolute;top:0;left:40px;right:40px;height:1px;background:#5a5a5a}
+.frequently-asked-questions-root .section-title, .frequently-asked-questions-root .question-title {display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
+.frequently-asked-questions-root .section-title {padding:40px}
+.frequently-asked-questions-root .section-title h2 {font-size:40px;line-height:1.08;font-weight:400;letter-spacing:-1.6px}
+.frequently-asked-questions-root .plus {display:block;flex-shrink:0;margin-left:40px;transition:transform 250ms cubic-bezier(.645,.045,.355,1)}
+.frequently-asked-questions-root .plus.is-open {transform:rotate(90deg)}
+.frequently-asked-questions-root .crossbar {transform-origin:7px 7px;transition:transform 250ms cubic-bezier(.645,.045,.355,1)}
+.frequently-asked-questions-root .is-open .crossbar {transform:scaleX(0)}
+.frequently-asked-questions-root .collapse {overflow:hidden;transition:height 250ms cubic-bezier(.645,.045,.355,1)}
+.frequently-asked-questions-root .faq-content {padding:0 40px 120px;display:flex;justify-content:flex-end}
+.frequently-asked-questions-root .questions {width:calc((100% - 40px)/2)}
+.frequently-asked-questions-root .question {position:relative;opacity:0;transform:translateY(25px);transition:opacity 600ms cubic-bezier(.23,1,.32,1),transform 600ms cubic-bezier(.23,1,.32,1)}
+.frequently-asked-questions-root .question.seen {opacity:1;transform:none}
+.frequently-asked-questions-root .question:before {content:'';position:absolute;top:0;left:0;right:0;height:1px;background:#5a5a5a}
+.frequently-asked-questions-root .question-title {padding:32px 0}
+.frequently-asked-questions-root .question-title h3 {font-size:20px;line-height:24px;font-weight:500;letter-spacing:-.2px}
+.frequently-asked-questions-root .answer {padding:0 calc((100vw - 520px)/12) 32px 0;font-size:15px;line-height:21px;letter-spacing:-.015px}
+.frequently-asked-questions-root .answer p:not(:last-child) {margin-bottom:24px}
+.frequently-asked-questions-root .answer a {color:inherit;text-decoration:underline;text-underline-offset:2px}
+.frequently-asked-questions-root .answer ul {list-style:none;padding:0;margin:0}
+.frequently-asked-questions-root .answer li {padding-left:1.5em;position:relative}
+.frequently-asked-questions-root .answer li:before {content:'•';position:absolute;left:0}
+.frequently-asked-questions-root .answer li p {margin-bottom:0}
+.frequently-asked-questions-root .answer ul {margin-bottom:24px}
+@media(max-width:1023px) {
+.frequently-asked-questions-root .section-title {padding:32px}.frequently-asked-questions-root .section-title h2 {font-size:32px;letter-spacing:-1.28px}.frequently-asked-questions-root .faq-section:before {left:32px;right:32px}.frequently-asked-questions-root .faq-content {padding:0 32px 80px}.frequently-asked-questions-root .questions {width:100%}.frequently-asked-questions-root .answer {padding-right:calc((100vw - 416px)/12)}
+}
+@media(max-width:767px) {
+.frequently-asked-questions-root .section-title {padding:24px 16px}.frequently-asked-questions-root .section-title h2 {font-size:26px;letter-spacing:-1.04px}.frequently-asked-questions-root .faq-section:before {left:16px;right:16px}.frequently-asked-questions-root .plus {margin-left:16px}.frequently-asked-questions-root .faq-content {padding:0 16px 80px}.frequently-asked-questions-root .question-title {padding:24px 0}.frequently-asked-questions-root .question-title h3 {font-size:18px;line-height:21.6px;letter-spacing:-.18px}.frequently-asked-questions-root .answer {padding:0 calc((100vw - 208px)/12) 20px 0}
+}
+@media(prefers-reduced-motion:reduce) {
+.frequently-asked-questions-root .collapse, .frequently-asked-questions-root .plus, .frequently-asked-questions-root .crossbar, .frequently-asked-questions-root .question {transition:none}
+} .frequently-asked-questions-root {-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}

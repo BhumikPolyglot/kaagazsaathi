@@ -1,120 +1,96 @@
-@scope (.footer-root) {
-  :scope {
-    display: block;
-    width: 100%;
-    isolation: isolate;
-  }
+.footer-root { isolation: isolate; display: block; width: 100%; }
 
-  .site-footer {
-    background: var(--apple-surface);
-    color: var(--apple-muted);
-    padding: 64px 0 32px;
-    border-top: 1px solid var(--apple-divider);
-    font-size: 0.85rem;
-    width: 100%;
-  }
-
-  .footer-inner {
-    width: 100%;
-    padding-inline: clamp(20px, 5vw, 80px);
-  }
-
-  .footer-main {
-    display: flex;
-    justify-content: space-between;
-    gap: 64px;
-    margin-bottom: 44px;
-  }
-
-  .footer-brand {
-    max-width: 340px;
-  }
-
-  .footer-brand .brand-name {
-    color: var(--apple-ink);
-  }
-
-  .footer-brand p {
-    margin: 12px 0 0;
-    line-height: 1.62;
-    color: var(--apple-muted);
-  }
-
-  .footer-columns {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 48px;
-    flex: 1;
-    max-width: 820px;
-  }
-
-  .footer-column h3 {
-    margin: 0 0 12px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--apple-ink);
-  }
-
-  .footer-column ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 9px;
-  }
-
-  .footer-link {
-    text-decoration: none;
-    color: var(--apple-muted);
-    transition: color 160ms var(--apple-ease);
-  }
-
-  .footer-link:hover {
-    color: var(--apple-ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .footer-link:focus-visible {
-    outline: 2px solid var(--apple-blue);
-    outline-offset: 2px;
-  }
-
-  .footer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    border-top: 1px solid var(--apple-divider);
-    padding-top: 20px;
-  }
-
-  .footer-bottom p {
-    margin: 0;
-    max-width: 72ch;
-    line-height: 1.6;
-  }
-
-  .footer-copyright {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 900px) {
-    .footer-main {
-      flex-direction: column;
-      gap: 36px;
-    }
-  }
-
-  @media (max-width: 680px) {
-    .footer-columns {
-      grid-template-columns: 1fr;
-    }
-
-    .footer-bottom {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
+.footer-root, .footer-root * {box-sizing:border-box} .footer-root {margin:0;background:#000;color:#fff;font-family:Clarkson,"Noto Sans Devanagari",Helvetica,Arial,sans-serif;font-size:13px}
+.footer-root a {color:inherit;text-decoration:none}
+.footer-root button {font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.footer-root button:focus-visible, .footer-root a:focus-visible {outline:2px solid white;outline-offset:4px}
+.footer-root p, .footer-root h2, .footer-root ul {margin:0;padding:0}
+.footer-root ul {list-style:none}
+.footer-root #footer {padding:0 40px;background:#000}
+.footer-root .footer-content {display:flex;gap:40px;padding:40px 0;border-bottom:1px solid #3b3b3b}
+.footer-root .brand {width:calc((100% - 40px)/3);flex-shrink:0;display:flex;flex-direction:column;justify-content:space-between}
+.footer-root .logo {display:block;width:29px;height:24px}
+.footer-root .tagline {font-size:26px;line-height:1.08;letter-spacing:-.52px;margin-top:28px}
+.footer-root .badge {display:flex;align-items:center;gap:16px}
+.footer-root .badge img {width:45px;height:45px}
+.footer-root .badge p {line-height:18.2px}
+.footer-root .columns {flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.footer-root .column {display:flex;flex-direction:column;gap:24px}
+.footer-root .link-group h2 {font-size:13px;line-height:18.1875px;font-weight:400;margin-bottom:16px}
+.footer-root .link-group h2 button {display:none}
+.footer-root .group-links ul {display:flex;flex-direction:column;gap:8px}
+.footer-root .group-links li {height:18px;line-height:18px}
+.footer-root .group-links a, .footer-root .legal a, .footer-root .privacy-choices {color:#898989;transition:color .3s}
+.footer-root .group-links a:hover, .footer-root .legal a:hover, .footer-root .privacy-choices:hover {color:white}
+.footer-root .time-copyright {padding-top:24px;text-align:right;font-size:12px;line-height:16.8px;color:#898989}
+.footer-root .time-copyright a:hover {color:white}
+.footer-root .fineprint {padding:12px 0 24px;display:flex;align-items:center;justify-content:space-between;min-height:70.1875px}
+.footer-root .legal {display:flex;gap:16px;align-items:center;line-height:18.1875px}
+.footer-root .copyright {color:#fff}
+.footer-root .privacy-choices {display:flex;align-items:center;gap:8px}
+.footer-root .privacy-choices img {width:24px;height:auto}
+.footer-root .language {position:relative;flex-shrink:0}
+.footer-root .language>button {display:flex;gap:8px;align-items:center;height:34.1875px}
+.footer-root .language>button img {width:14px;height:15px}
+.footer-root .chevron {width:6px;height:6px;border-bottom:1px solid white;border-right:1px solid white;transform:rotate(45deg);margin:0 2px 3px;transition:transform .3s}
+.footer-root .chevron.up {transform:rotate(225deg);margin-top:5px}
+.footer-root .language-menu {position:absolute;bottom:40px;left:0;width:140px;background:#222;border-radius:8px;padding:8px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s cubic-bezier(.645,.045,.355,1),visibility .3s,transform .3s cubic-bezier(.645,.045,.355,1);z-index:5}
+.footer-root .language-menu.is-open {opacity:1;visibility:visible;transform:translateY(0)}
+.footer-root .language-menu:after {content:'';position:absolute;width:15px;height:15px;background:#222;bottom:-5px;left:37px;transform:rotate(45deg);border-radius:3px}
+.footer-root .language-options {display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.footer-root .language-options a {padding:8px 16px;border-radius:4px;line-height:18.1875px;transition:background .3s}
+.footer-root .language-options a:hover, .footer-root .language-options .selected {background:#5a5a5a}
+.footer-root .language-options .selected {pointer-events:none}
+.footer-root .privacy-overlay {position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20}
+.footer-root .privacy-dialog {background:white;color:#222;width:640px;padding:40px;position:relative;font-size:14px;max-height:90vh;overflow:auto}
+.footer-root .privacy-dialog h2 {font-size:24px;font-weight:400;margin-bottom:24px}
+.footer-root .privacy-dialog p {line-height:1.6}
+.footer-root .close {position:absolute;right:20px;top:15px;font-size:28px}
+.footer-root .advertising {display:flex;gap:30px;margin-top:30px}
+.footer-root .advertising h3 {font-size:18px;font-weight:400}
+.footer-root .radio {display:flex;gap:10px;align-items:center;white-space:nowrap}
+.footer-root .details-button {margin-top:20px;text-decoration:underline}
+.footer-root .submit {display:block;background:#000;color:white;padding:18px 28px;margin:30px auto}
+.footer-root .policy-links {display:flex;justify-content:center;gap:25px;font-size:12px}
+.footer-root .policy-links a, .footer-root .cookie-details a {text-decoration:underline}
+.footer-root .cookie-details {padding-top:20px}
+@media(max-width:1100px) and (min-width:801px) {
+.footer-root .brand {width:26%}.footer-root .columns {gap:22px}.footer-root .footer-content {gap:30px}.footer-root .legal {gap:10px;font-size:11px}
+}
+@media(max-width:800px) {
+.footer-root #footer {padding:0 24px}.footer-root .footer-content {padding:40px 0;flex-direction:column;gap:40px}.footer-root .brand {width:100%;gap:40px}.footer-root .tagline {font-size:24px}.footer-root .columns {display:flex;flex-direction:column;gap:0}.footer-root .column {gap:0}.footer-root .link-group {border-top:1px solid #333}.footer-root .link-group h2 {margin:0;font-size:18px;line-height:24px}.footer-root .link-group h2 button {display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px 0;text-align:left}.footer-root .desktop-heading {display:none}.footer-root .group-links {display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}.footer-root .group-links ul {overflow:hidden;gap:12px}.footer-root .expanded .group-links {grid-template-rows:1fr}.footer-root .expanded .group-links ul {padding-bottom:24px}.footer-root .group-links li {font-size:16px;line-height:22px;height:auto}.footer-root .time-copyright {text-align:left;line-height:18px}.footer-root .fineprint {align-items:flex-start;flex-direction:column;gap:24px;padding-top:20px}.footer-root .legal {flex-wrap:wrap;gap:16px;font-size:12px}.footer-root .copyright {width:100%;margin-top:8px}.footer-root .privacy-dialog {width:calc(100% - 32px);padding:32px 24px}
+}
+.footer-root .footer-content {border-bottom:0}
+.footer-root .time-copyright {border-top:1px solid #3b3b3b}
+.footer-root .group-links a {position:relative;top:1px}
+.footer-root .mobile-language {display:none}
+.footer-root .privacy-overlay {align-items:flex-start;padding-top:68px}
+.footer-root .privacy-dialog {width:660px;padding:68px 43px 14px;box-shadow:-10px 10px #0003}
+.footer-root .privacy-dialog h2 {font-size:22px;font-weight:500;margin-bottom:10px}
+.footer-root .privacy-dialog>p {font-size:16px;line-height:21px}
+.footer-root .advertising {position:relative;display:block;margin-top:28px}
+.footer-root .advertising h3 {font-size:16px;font-weight:500;margin:0 0 3px}
+.footer-root .advertising p {line-height:21px}
+.footer-root .radio {position:absolute;right:0;top:0;gap:0;border:1px solid #9c9c9c;border-radius:20px;overflow:hidden}
+.footer-root .radio label {position:relative;padding:2px 6px;font-size:13px;cursor:pointer}
+.footer-root .radio label:has(input:checked) {color:white;background:black}
+.footer-root .radio input {position:absolute;opacity:0;width:1px}
+.footer-root .details-button {margin-top:10px}
+.footer-root .submit {margin:38px 0 50px;text-transform:uppercase;font-size:12px;padding:21px 24px}
+.footer-root .policy-links {justify-content:flex-start;gap:36px;margin-left:-19px;text-transform:uppercase}
+.footer-root .close {right:25px;top:25px}
+@media(max-width:800px) {
+.footer-root #footer {padding:0 16px}.footer-root .footer-content {gap:40px}.footer-root .columns {order:0}.footer-root .brand {order:1;align-items:center;text-align:center;gap:40px}.footer-root .brand>div:first-child {display:flex;flex-direction:column;align-items:center;gap:24px}.footer-root .brand .tagline {font-size:20px;line-height:25.6px;letter-spacing:-.4px;margin:0}.footer-root .brand .badge {text-align:left}.footer-root .mobile-language {display:block}.footer-root .mobile-language .language>button {background:#222;padding:12px;border-radius:8px;height:42.1875px}.footer-root .fineprint>.language {display:none}.footer-root .time-copyright {display:none}.footer-root .link-group {border-top:0;border-bottom:1px solid #ffffff40}.footer-root .link-group h2 button {font-size:15px;font-weight:500;line-height:21px;padding:16px 0}.footer-root .group-links li {font-size:15px;line-height:19px}.footer-root .group-links ul {gap:12px}.footer-root .expanded .group-links ul {padding-top:16px;padding-bottom:16px}.footer-root .group-links a {top:0}.footer-root .fineprint {min-height:0;padding:24px 0 40px;display:block}.footer-root .legal {font-size:13px;justify-content:center;gap:16px;line-height:18.1875px}.footer-root .copyright {margin-top:0;text-align:center}.footer-root .badge {gap:16px}.footer-root .privacy-overlay {padding-top:30px}.footer-root .privacy-dialog {width:calc(100% - 32px);padding:60px 24px 20px}.footer-root .policy-links {margin-left:0}.footer-root .advertising {padding-top:0}.footer-root .radio {top:0}
+}
+.footer-root .cookie-table {max-height:310px;overflow:auto;margin-top:20px;font-family:Arial,sans-serif}
+.footer-root .cookie-table table {border-collapse:collapse;width:100%;font-size:14px;line-height:20px;table-layout:fixed}
+.footer-root .cookie-table th, .footer-root .cookie-table td {border:1px solid #bfbfbf;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.footer-root .cookie-table th {background:#eee}
+.footer-root .cookie-table th:first-child {width:30px}
+.footer-root .cookie-table th:nth-child(2) {width:35%}
+.footer-root .cookie-table button {font-size:22px;line-height:20px}
+.footer-root .vendor-description {background:#f4f4f4}
+.footer-root .vendor-description a {text-decoration:underline}
+@media(max-width:800px) {
+.footer-root .badge {width:216px}.footer-root .badge p {flex:1}.footer-root .brand .badge img {flex-shrink:0}
 }

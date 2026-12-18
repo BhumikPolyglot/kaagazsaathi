@@ -3,6 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
+    "allowJs": true,
     "noEmit": true,
     "types": ["node", "vite/client"]
   },

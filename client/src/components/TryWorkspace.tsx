@@ -4,6 +4,7 @@ import { FollowUpPanel, type FollowUpTurnView } from "./FollowUpPanel";
 import { LoadingState } from "./LoadingState";
 import { RefusalCard } from "./RefusalCard";
 import { ResultCard } from "./ResultCard";
+import { UNSPLASH_IMAGES, unsplashWidth } from "../lib/images";
 import type { FlowCopy, LandingCopy } from "../lib/copy";
 import type { FlowErrorCode, FlowStage } from "../lib/flow-types";
 
@@ -45,84 +46,101 @@ export function TryWorkspace({
   return (
     <section className="try-section" aria-labelledby="try-heading">
       <div className="container try-container">
-        <div className="try-head">
+        <div className="try-topbar">
           <button type="button" className="back-link" onClick={onBackHome}>
             <span aria-hidden="true">←</span> {tryCopy.back}
           </button>
-          <p className="ts-eyebrow">{tryCopy.kicker}</p>
-          <h1 id="try-heading">{tryCopy.title}</h1>
-          <p className="ts-section-subtitle">{tryCopy.subtitle}</p>
         </div>
 
-        <div className="try-panel">
-          {stage.kind === "idle" && (
-            <div className="try-idle">
-              <DocumentCapture copy={copy} onSelect={onSelectFile} disabled={busy} />
-              <ul className="try-assurance">
-                {landing.hero.trust.map((item) => (
+        {stage.kind === "idle" ? (
+          <div className="try-studio">
+            <div className="try-studio-info">
+              <h1 id="try-heading">{tryCopy.title}</h1>
+              <p className="try-studio-sub">{tryCopy.subtitle}</p>
+
+              <div className="try-photo-preview">
+                <img
+                  src={unsplashWidth(UNSPLASH_IMAGES.glassesBook, 900)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width="900"
+                  height="540"
+                />
+              </div>
+
+              <ol className="try-guide-list">
+                {tryCopy.trust.map((item, idx) => (
                   <li key={item}>
-                    <span aria-hidden="true">✓</span>
-                    {item}
+                    <span className="guide-num">{String(idx + 1).padStart(2, "0")}</span>
+                    <span>{item}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
-          )}
 
-          {stage.kind === "preparing" && <LoadingState copy={copy} />}
+            <div className="try-studio-upload">
+              <DocumentCapture copy={copy} onSelect={onSelectFile} disabled={busy} />
+              <p className="try-disclaimer-note">{copy.disclaimer}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="try-active-column">
+            {stage.kind === "preparing" && <LoadingState copy={copy} />}
 
-          {stage.kind === "loading" && (
-            <>
-              <LoadingState copy={copy} switchingLanguage={stage.switching} />
-              <div className="toolbar">
-                <button type="button" className="btn-secondary" onClick={onReset}>
-                  {copy.newDocument}
-                </button>
-              </div>
-            </>
-          )}
+            {stage.kind === "loading" && (
+              <>
+                <LoadingState copy={copy} switchingLanguage={stage.switching} />
+                <div className="toolbar">
+                  <button type="button" className="btn-secondary" onClick={onReset}>
+                    {copy.newDocument}
+                  </button>
+                </div>
+              </>
+            )}
 
-          {stage.kind === "result" && (
-            <>
-              <div className="toolbar">
-                <button type="button" className="btn-secondary" onClick={onReset}>
-                  {copy.newDocument}
-                </button>
-              </div>
-              {stage.result.outcome === "explained" ? (
-                <>
-                  <ResultCard result={stage.result} copy={copy} />
-                  <FollowUpPanel
-                    copy={copy}
-                    turns={followUps}
-                    question={followUpInput}
-                    onQuestionChange={onFollowUpInputChange}
-                    onSubmit={onSubmitFollowUp}
-                    loading={followUpLoading}
-                    errorMessage={followUpError ? copy.errors[followUpError] : null}
-                  />
-                </>
-              ) : (
-                <RefusalCard result={stage.result} copy={copy} />
-              )}
-            </>
-          )}
+            {stage.kind === "result" && (
+              <>
+                <div className="toolbar">
+                  <button type="button" className="btn-secondary" onClick={onReset}>
+                    {copy.newDocument}
+                  </button>
+                </div>
+                {stage.result.outcome === "explained" ? (
+                  <>
+                    <ResultCard result={stage.result} copy={copy} />
+                    <FollowUpPanel
+                      copy={copy}
+                      turns={followUps}
+                      question={followUpInput}
+                      onQuestionChange={onFollowUpInputChange}
+                      onSubmit={onSubmitFollowUp}
+                      loading={followUpLoading}
+                      errorMessage={followUpError ? copy.errors[followUpError] : null}
+                    />
+                  </>
+                ) : (
+                  <RefusalCard result={stage.result} copy={copy} />
+                )}
+              </>
+            )}
 
-          {stage.kind === "error" && (
-            <>
-              <section className="privacy-note" aria-label="Privacy reminder">
-                <strong>{copy.privacyStrong}</strong> {copy.privacyBody}
-              </section>
-              <ErrorFallback
-                message={copy.errors[stage.code]}
-                copy={copy}
-                canRetry={stage.image !== null}
-                onRetry={onRetry}
-                onReset={onReset}
-              />
-            </>
-          )}
-        </div>
+            {stage.kind === "error" && (
+              <>
+                <p className="try-error-reminder">
+                  <strong>{copy.privacyStrong}</strong> {copy.privacyBody}
+                </p>
+                <ErrorFallback
+                  message={copy.errors[stage.code]}
+                  copy={copy}
+                  canRetry={stage.image !== null}
+                  onRetry={onRetry}
+                  onReset={onReset}
+                />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

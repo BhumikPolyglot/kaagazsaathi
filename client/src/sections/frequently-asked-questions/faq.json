@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What documents can KaagazSaathi explain?",
+    "answer": "<p>KaagazSaathi explains utility bills (electricity, water, gas, phone), government notices, scheme or KYC application forms, and medical print such as medicine strips, prescriptions, and lab reports.</p>"
+  },
+  {
+    "question": "Are my uploaded photos stored anywhere?",
+    "answer": "<p>No. Photos are resized on your device (which removes EXIF/GPS metadata), explained strictly in memory, and never saved to disk or a database.</p>"
+  },
+  {
+    "question": "Does KaagazSaathi give legal or medical advice?",
+    "answer": "<p>No. It provides plain-language explanations grounded only in what is printed on the uploaded photo. Always verify deadlines, doses, and steps with the official office or a qualified doctor or lawyer.</p>"
+  }
+]

@@ -1,18 +1,22 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  MAX_FOLLOW_UP_HISTORY,
-  type Language,
-} from "@shared/schema";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { MAX_FOLLOW_UP_HISTORY, type Language } from "@shared/schema";
 import type { FollowUpTurnView } from "./components/FollowUpPanel";
-import { LandingPage } from "./components/LandingPage";
 import { LanguageGate } from "./components/LanguageGate";
-import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
-import { TryWorkspace } from "./components/TryWorkspace";
 import { askFollowUp, explainDocument } from "./lib/api";
 import { FLOW_COPY, LANDING_COPY } from "./lib/copy";
 import type { AppView, FlowErrorCode, FlowStage } from "./lib/flow-types";
 import { ImagePrepError, prepareImageForUpload } from "./lib/image";
+
+const LandingPage = lazy(() =>
+  import("./components/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
+const TryWorkspace = lazy(() =>
+  import("./components/TryWorkspace").then((m) => ({ default: m.TryWorkspace })),
+);
+const SiteFooter = lazy(() =>
+  import("./components/SiteFooter").then((m) => ({ default: m.SiteFooter })),
+);
 
 const LANGUAGE_STORAGE_KEY = "kaagazsaathi.language";
 
@@ -36,8 +40,12 @@ function saveLanguage(language: Language): void {
 export function App() {
   const [initialLanguage] = useState<Language | null>(() => readSavedLanguage());
   const [language, setLanguage] = useState<Language>(initialLanguage ?? "hi");
+  const languageRef = useRef<Language>(language);
+  languageRef.current = language;
+
   const [showGate, setShowGate] = useState(initialLanguage === null);
   const [view, setView] = useState<AppView>("home");
+  const [promoVisible, setPromoVisible] = useState(true);
   const [stage, setStage] = useState<FlowStage>({ kind: "idle" });
   const requestId = useRef(0);
   const followUpRequestId = useRef(0);
@@ -60,6 +68,7 @@ export function App() {
 
   function handleGateSelect(next: Language) {
     saveLanguage(next);
+    languageRef.current = next;
     setLanguage(next);
     setShowGate(false);
     setView("home");
@@ -76,12 +85,20 @@ export function App() {
       setView("home");
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+          if (sectionId === "home") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+          }
         });
       });
       return;
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    if (sectionId === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    }
   }
 
   function clearFollowUps() {
@@ -112,7 +129,8 @@ export function App() {
     try {
       const image = await prepareImageForUpload(file);
       if (id !== requestId.current) return;
-      await runExplain(image, language, false);
+      // Read latest language via ref so toggling during image prep applies immediately.
+      await runExplain(image, languageRef.current, false);
     } catch (err) {
       if (id !== requestId.current) return;
       const code: FlowErrorCode =
@@ -142,7 +160,7 @@ export function App() {
     setFollowUpError(null);
     const response = await askFollowUp({
       image: stage.image,
-      language,
+      language: languageRef.current,
       question,
       context,
       history,
@@ -160,16 +178,20 @@ export function App() {
   function handleToggleLanguage() {
     const next: Language = language === "hi" ? "en" : "hi";
     saveLanguage(next);
+    languageRef.current = next;
     setLanguage(next);
-    // Re-explain the in-memory document when a result is already on screen.
-    if ((stage.kind === "result" || stage.kind === "error") && stage.image) {
+    // Re-run in-flight, completed, or errored explanation in the newly selected language.
+    if (
+      (stage.kind === "loading" || stage.kind === "result" || stage.kind === "error") &&
+      stage.image
+    ) {
       void runExplain(stage.image, next, true);
     }
   }
 
   function handleRetry() {
     if (stage.kind === "error" && stage.image) {
-      void runExplain(stage.image, language, true);
+      void runExplain(stage.image, languageRef.current, true);
     }
   }
 
@@ -188,37 +210,56 @@ export function App() {
   return (
     <div className="app-shell">
       <SiteHeader
+        language={language}
         copy={landing}
         view={view}
+        topOffset={view === "home" && promoVisible ? 44 : 0}
+        transparentOverHero={view === "home"}
         onNavigate={navigateHome}
         onTry={goTry}
         onToggleLanguage={handleToggleLanguage}
       />
 
-      <main className={view === "home" ? "main-home" : "main-try"}>
-        {view === "home" ? (
-          <LandingPage copy={landing} onTry={goTry} onNavigate={navigateHome} />
-        ) : (
-          <TryWorkspace
-            copy={copy}
-            landing={landing}
-            stage={stage}
-            busy={busy}
-            followUps={followUps}
-            followUpInput={followUpInput}
-            followUpLoading={followUpLoading}
-            followUpError={followUpError}
-            onSelectFile={handleFile}
-            onReset={reset}
-            onRetry={handleRetry}
-            onBackHome={() => navigateHome("home")}
-            onFollowUpInputChange={setFollowUpInput}
-            onSubmitFollowUp={() => void handleAskFollowUp()}
-          />
-        )}
+      <main id="main-content" className={view === "home" ? "main-home" : "main-try"}>
+        <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
+          {view === "home" ? (
+            <LandingPage
+              language={language}
+              copy={landing}
+              promoVisible={promoVisible}
+              onClosePromo={() => setPromoVisible(false)}
+              onTry={goTry}
+              onNavigate={navigateHome}
+            />
+          ) : (
+            <TryWorkspace
+              copy={copy}
+              landing={landing}
+              stage={stage}
+              busy={busy}
+              followUps={followUps}
+              followUpInput={followUpInput}
+              followUpLoading={followUpLoading}
+              followUpError={followUpError}
+              onSelectFile={handleFile}
+              onReset={reset}
+              onRetry={handleRetry}
+              onBackHome={() => navigateHome("home")}
+              onFollowUpInputChange={setFollowUpInput}
+              onSubmitFollowUp={() => void handleAskFollowUp()}
+            />
+          )}
+        </Suspense>
       </main>
 
-      <SiteFooter copy={landing} onTry={goTry} onNavigate={navigateHome} />
+      <Suspense fallback={null}>
+        <SiteFooter
+          language={language}
+          onTry={goTry}
+          onNavigate={navigateHome}
+          onToggleLanguage={handleToggleLanguage}
+        />
+      </Suspense>
     </div>
   );
 }

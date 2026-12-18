@@ -1,0 +1,50 @@
+@keyframes section-arrow{0%,100%{transform:translateX(0)}20%,30%{transform:translateX(2px)}70%,80%{transform:translateX(-2px)}}
+
+@keyframes section-cardFade{to{opacity:1}}
+
+@keyframes section-cardTranslate{to{transform:translateY(0)}}
+
+.section-root { isolation: isolate; display: block; width: 100%; }
+
+.section-root, .section-root * {box-sizing:border-box} .section-root {margin:0;min-height:100%;background:#000} .section-root {--gutter:40px;color:#fff;font-family:Clarkson,"Noto Sans Devanagari",Helvetica,sans-serif}
+.section-root button, .section-root a {-webkit-tap-highlight-color:transparent}
+.section-root button {border:0;font:inherit}
+.section-root h2, .section-root h3, .section-root p {margin:0;font-weight:400}
+.section-root a {color:inherit;text-decoration:none}
+.section-root .support-accordion {position:relative;width:100%;background:#000}
+.section-root .support-accordion:before {content:"";position:absolute;top:0;left:var(--gutter);right:var(--gutter);height:1px;background:#5a5a5a}
+.section-root .accordion-title {display:flex;justify-content:space-between;align-items:center;background:none;color:inherit;text-align:left;width:100%;padding:40px var(--gutter);cursor:pointer}
+.section-root .accordion-title h2 {font-size:40px;line-height:1.08;letter-spacing:-.04em}
+.section-root .accordion-icon {margin-left:40px;width:16px;height:20px;flex-shrink:0}
+.section-root .accordion-icon svg {display:inline}
+.section-root .accordion-icon .vertical {transition:opacity .25s,transform .25s;transform-origin:7px 7px}
+.section-root .is-open .accordion-icon .vertical {opacity:0;transform:rotate(90deg)}
+.section-root .accordion-panel {overflow:hidden;transition:height .35s cubic-bezier(.33,1,.68,1)}
+.section-root .support-content {padding:0 var(--gutter) 120px}
+.section-root .support-links {display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.16)}
+.section-root .support-card {display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; width: 100%; border: 0; border-bottom: 1px solid rgba(255,255,255,0.16); padding: 20px 0 28px; transition: border-color .3s; opacity: 0; transform: translateY(20px)}
+.section-root .support-card.revealed {animation: section-cardFade .3s linear forwards, section-cardTranslate .6s cubic-bezier(.19,1,.22,1) forwards}
+.section-root .support-card.revealed:nth-child(2) {animation-delay: .12s}
+.section-root .card-inner {display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%}
+.section-root .support-card h3 {font-size: 24px; line-height: 1.2; letter-spacing: -.02em}
+.section-root .card-body {max-width: 24em; padding-top: 12px; font-size: 15px; line-height: 1.5; color: #cfcfd8; -webkit-font-smoothing: antialiased}
+.section-root .card-arrow {display: flex; justify-content: flex-end; align-self: flex-end; padding-top: 32px; font-size: 22px; line-height: 120%; -webkit-font-smoothing: antialiased}
+.section-root button:focus-visible, .section-root a:focus-visible {outline:2px solid #fff;outline-offset:3px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+.section-root .support-card:hover {border-color:#fff}.section-root .support-card:hover .card-arrow {animation:section-arrow 1.1s linear infinite}
+}
+@media(max-width:1439px) {
+.section-root .accordion-title {padding-top:32px;padding-bottom:32px}.section-root .accordion-title h2 {font-size:36px}
+}
+@media(max-width:1279px) {
+.section-root .support-content {padding-bottom:80px}.section-root .support-links {padding-top:64px}
+}
+@media(max-width:1019px) {
+ .section-root {--gutter:24px}.section-root .accordion-title h2 {font-size:32px}.section-root .support-card h3 {font-size:22px}
+}
+@media(max-width:743px) {
+ .section-root {--gutter:16px}.section-root .accordion-title {padding-top:24px;padding-bottom:24px}.section-root .accordion-title h2 {font-size:26px}.section-root .accordion-icon {margin-left:16px}.section-root .support-links {grid-template-columns:1fr;gap:40px}.section-root .support-card h3 {font-size:20px}.section-root .card-body {max-width:none}.section-root .card-arrow {padding-top:80px}
+}
+@media(prefers-reduced-motion:reduce) {
+.section-root .support-card.revealed {animation:none;opacity:1;transform:none}
+}
